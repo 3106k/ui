@@ -69,5 +69,42 @@ export const CloseToast: Story = {
   },
 };
 
+// Tab で Close に届くとフォーカスが乗り、aria-hidden が外れる
+// (axe はトーストをモーダル扱いして aria-hidden-focus を検査しないので、ここで確かめる)
+export const KeyboardClose: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (成功)" }));
+    await settled("「CI 用」を失効しました");
+    for (let i = 0; i < 6 && document.activeElement?.getAttribute("aria-label") !== "閉じる"; i++) {
+      await userEvent.tab();
+    }
+    const close = await screen.findByRole("button", { name: "閉じる" });
+    await expect(close).toHaveFocus();
+    await expect(close).not.toHaveAttribute("aria-hidden", "true");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "「CI 用」を失効しました" })).toBeNull());
+  },
+};
+
+export const Region: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (成功)" }));
+    await expect(await screen.findByRole("region", { name: "通知" })).toBeInTheDocument();
+  },
+};
+
+// エラーは閉じるまで残る。成功は既定の 5 秒で消える (同じ時点で対比する)
+export const ErrorStays: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (成功)" }));
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (エラー)" }));
+    await settled("失効できませんでした");
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "「CI 用」を失効しました" })).toBeNull(), {
+      timeout: 8000,
+    });
+    await expect(screen.getByRole("heading", { name: "失効できませんでした" })).toBeInTheDocument();
+  },
+};
+
 export const SuccessDark: Story = { ...Success, globals: { theme: "dark" } };
 export const ErrorDark: Story = { ...ErrorToast, globals: { theme: "dark" } };

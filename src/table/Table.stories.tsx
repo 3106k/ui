@@ -28,24 +28,34 @@ type Story = StoryObj<typeof meta>;
 
 export const ApiKeys: Story = {
   render: (args) => (
-    <Table {...args}>
-      <TableCaption>3 件中 1–3 件を表示</TableCaption>
-      {head}
-      <TableBody>
-        {keys.map(([name, prefix, mode, created, used, status]) => (
-          <TableRow key={prefix}>
-            <TableCell className="ui:font-semibold">{name}</TableCell>
-            <TableCell className="ui:font-mono ui:text-caption ui:text-muted">{prefix}…</TableCell>
-            <TableCell>{mode}</TableCell>
-            <TableCell className="ui:text-muted">{created}</TableCell>
-            <TableCell className="ui:text-muted">{used}</TableCell>
-            <TableCell>{status}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <p style={{ margin: "0 0 8px", fontSize: 12 }}>3 件中 1–3 件を表示</p>
+      <Table {...args}>
+        <TableCaption>API キー一覧</TableCaption>
+        {head}
+        <TableBody>
+          {keys.map(([name, prefix, mode, created, used, status]) => (
+            <TableRow key={prefix}>
+              <TableCell className="ui:font-semibold">{name}</TableCell>
+              <TableCell className="ui:font-mono ui:text-caption ui:text-muted">{prefix}…</TableCell>
+              <TableCell>{mode}</TableCell>
+              <TableCell className="ui:text-muted">{created}</TableCell>
+              <TableCell className="ui:text-muted">{used}</TableCell>
+              <TableCell>{status}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </>
   ),
   play: async ({ canvas }) => {
+    // 外枠は caption を名前にした region で、キーボードで届く
+    const region = canvas.getByRole("region", { name: "API キー一覧" });
+    await expect(region).toHaveAttribute("tabindex", "0");
+    // 見出し行の下線は残り、最後の行だけ消える
+    const rows = canvas.getAllByRole("row");
+    await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe("1px");
+    await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe("0px");
     await expect(canvas.getAllByRole("columnheader")).toHaveLength(6);
     await expect(canvas.getAllByRole("row")).toHaveLength(4);
     await expect(canvas.getByRole("columnheader", { name: "名前" })).toHaveAttribute("scope", "col");
@@ -68,6 +78,19 @@ export const Empty: Story = {
   ),
   play: async ({ canvas }) => {
     await expect(canvas.getByText("条件に合う API キーはありません")).toBeInTheDocument();
+    await expect(canvas.getByRole("cell")).toHaveAttribute("colspan", "6");
+  },
+};
+
+export const AriaLabel: Story = {
+  render: (args) => (
+    <Table {...args} aria-label="キー一覧">
+      {head}
+      <TableBody />
+    </Table>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "キー一覧" })).toBeInTheDocument();
   },
 };
 

@@ -1,39 +1,90 @@
 "use client";
-import type { ComponentProps, JSX, ReactNode } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type JSX,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { cx } from "../cx";
 
 // 素の table 要素にスタイルだけ当てる。並べ替え・ページングは持たない。
 // 角丸の枠と横スクロールは Table 自身が持つので、利用側は <Table> を置くだけでよい
 
-export function Table({ className, ...props }: ComponentProps<"table">): JSX.Element {
+const CaptionContext = createContext<{ id: string; setHasCaption: (v: boolean) => void } | null>(null);
+
+export type TableProps = ComponentProps<"table">;
+
+/**
+ * 横スクロールの外枠 (region) を持つ。名前は <TableCaption> があればそれ、なければ aria-label (外枠に付く)。
+ * どちらも無いときは region にせず、キーボードで横スクロールできるよう tabIndex だけ付ける
+ */
+export function Table({ className, "aria-label": ariaLabel, ...props }: TableProps): JSX.Element {
+  const id = useId();
+  const [hasCaption, setHasCaption] = useState(false);
+  // 名前があるときだけ region にする (名前の無い region は無意味)
+  const nameProps = ariaLabel
+    ? { role: "region", "aria-label": ariaLabel }
+    : hasCaption
+      ? { role: "region", "aria-labelledby": id }
+      : {};
   return (
-    <div className="ui:overflow-x-auto ui:rounded-card ui:border ui:border-border ui:bg-surface">
-      <table
-        {...props}
-        className={cx("ui:w-full ui:border-collapse ui:font-sans ui:text-body ui:text-foreground", className)}
-      />
-    </div>
+    <CaptionContext.Provider value={{ id, setHasCaption }}>
+      <div
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: 横スクロールできる領域はキーボードで届く必要がある (WCAG 2.1.1)。名前があれば region にする
+        tabIndex={0}
+        {...nameProps}
+        className="ui:overflow-x-auto ui:rounded-card ui:border ui:border-border ui:bg-surface ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
+      >
+        <table
+          {...props}
+          className={cx("ui:w-full ui:border-collapse ui:font-sans ui:text-body ui:text-foreground", className)}
+        />
+      </div>
+    </CaptionContext.Provider>
   );
 }
 
-export function TableCaption({ className, ...props }: ComponentProps<"caption">): JSX.Element {
-  return <caption {...props} className={cx("ui:px-3 ui:py-2 ui:text-left ui:text-caption ui:text-muted", className)} />;
+export type TableCaptionProps = ComponentProps<"caption">;
+
+export function TableCaption({ className, ...props }: TableCaptionProps): JSX.Element {
+  const ctx = useContext(CaptionContext);
+  const setHasCaption = ctx?.setHasCaption;
+  useEffect(() => {
+    setHasCaption?.(true);
+    return () => setHasCaption?.(false);
+  }, [setHasCaption]);
+  return (
+    <caption
+      id={ctx?.id}
+      {...props}
+      className={cx("ui:px-3 ui:py-2 ui:text-left ui:text-caption ui:text-muted", className)}
+    />
+  );
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<"thead">): JSX.Element {
+export type TableHeaderProps = ComponentProps<"thead">;
+export function TableHeader({ className, ...props }: TableHeaderProps): JSX.Element {
   return <thead {...props} className={cx("ui:bg-surface-muted", className)} />;
 }
 
-export function TableBody(props: ComponentProps<"tbody">): JSX.Element {
-  return <tbody {...props} />;
+export type TableBodyProps = ComponentProps<"tbody">;
+// 最後の行だけ下線を消す (見出し行の下線は残す)
+export function TableBody({ className, ...props }: TableBodyProps): JSX.Element {
+  return <tbody {...props} className={cx("ui:[&>tr:last-child]:border-b-0", className)} />;
 }
 
-export function TableRow({ className, ...props }: ComponentProps<"tr">): JSX.Element {
-  return <tr {...props} className={cx("ui:border-b ui:border-border ui:last:border-b-0", className)} />;
+export type TableRowProps = ComponentProps<"tr">;
+export function TableRow({ className, ...props }: TableRowProps): JSX.Element {
+  return <tr {...props} className={cx("ui:border-b ui:border-border", className)} />;
 }
 
 /** 見出しセル (th)。scope は既定で col。行見出しは scope="row" を渡す */
-export function TableHead({ className, scope = "col", ...props }: ComponentProps<"th">): JSX.Element {
+export type TableHeadProps = ComponentProps<"th">;
+export function TableHead({ className, scope = "col", ...props }: TableHeadProps): JSX.Element {
   return (
     <th
       {...props}
@@ -46,24 +97,23 @@ export function TableHead({ className, scope = "col", ...props }: ComponentProps
   );
 }
 
-export function TableCell({ className, ...props }: ComponentProps<"td">): JSX.Element {
+export type TableCellProps = ComponentProps<"td">;
+export function TableCell({ className, ...props }: TableCellProps): JSX.Element {
   return <td {...props} className={cx("ui:px-3 ui:py-[7px] ui:whitespace-nowrap", className)} />;
 }
 
 /** 行が 0 件のときの表示。<TableBody> の中に置く。action にボタンなどを渡す */
-export function TableEmpty({
-  colSpan,
-  title,
-  description,
-  action,
-}: {
+export type TableEmptyProps = {
   colSpan: number;
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-}): JSX.Element {
+  className?: string;
+};
+
+export function TableEmpty({ colSpan, title, description, action, className }: TableEmptyProps): JSX.Element {
   return (
-    <tr>
+    <tr className={className}>
       <td colSpan={colSpan} className="ui:px-6 ui:py-7">
         <div className="ui:flex ui:flex-col ui:items-center ui:gap-2 ui:text-center">
           <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="ui:text-muted">

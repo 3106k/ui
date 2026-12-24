@@ -38,7 +38,10 @@ function Toasts(): JSX.Element {
   const { toasts } = BaseToast.useToastManager();
   return (
     <BaseToast.Portal>
-      <BaseToast.Viewport className="ui:fixed ui:right-4 ui:bottom-4 ui:z-50 ui:flex ui:w-[min(22rem,calc(100vw-2rem))] ui:flex-col ui:gap-2">
+      <BaseToast.Viewport
+        aria-label="通知"
+        className="ui:fixed ui:right-4 ui:bottom-4 ui:z-50 ui:flex ui:w-[min(22rem,calc(100vw-2rem))] ui:flex-col ui:gap-2"
+      >
         {toasts.map((toast) => (
           <BaseToast.Root
             key={toast.id}
@@ -75,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }): JSX.Elemen
   );
 }
 
-/** トーストを出す。priority high は表示側が aria-hidden のまま focusable になり axe 違反になるため、エラーも low (polite) のまま表示時間だけ長くする */
+/** トーストを出す。priority high は表示側が aria-hidden のまま focusable になり axe 違反になるため、エラーも low (polite) にする。エラーは閉じるまで残す (timeout: 0 は Base UI 1.10.0 で自動で消さない。store.mjs: duration > 0 のときだけタイマーを張る) */
 export function useToast(): ToastApi {
   const { add } = BaseToast.useToastManager();
   return useMemo(
@@ -84,7 +87,7 @@ export function useToast(): ToastApi {
         add({ type: "success", title, description, priority: "low" });
       },
       error: (title, description) => {
-        add({ type: "error", title, description, priority: "low", timeout: 10000 });
+        add({ type: "error", title, description, priority: "low", timeout: 0 });
       },
     }),
     [add],
