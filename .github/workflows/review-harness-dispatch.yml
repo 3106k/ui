@@ -1,0 +1,39 @@
+# Template for a target repo's .github/workflows/review-harness-dispatch.yml (design p11-github-review.md §8.4).
+# Copy it as is; the copy must stay byte-identical to this file (checked by sha256 in the PR that adds it)
+# (during stage 3a it differs by one `p11-verify/` condition only).
+# The three templates differ only in `runs-on` and the constant `repo` (§20.2, §21.6).
+# It only asks review-harness to review this PR. No checkout, no actions, no PR text in the log.
+# Values reach the script only through env; `run:` has no expression. The token is a secret of the Environment
+# review-harness-dispatch (branch main only), not of the repo, and is in this one step's env only.
+# curl reads the header from stdin, so the token is in no argument and no file. Runs on the dispatch-only runner (no job container).
+# `--retry 3` can send a dispatch twice; a duplicate run is skipped by the done mark (design §10).
+name: review-harness-dispatch
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.id == 2977479 && github.event.sender.id == 2977479 && github.event.pull_request.draft == false
+    runs-on: arc-review-dispatch-ui
+    environment: review-harness-dispatch
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch the review
+        shell: sh
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          REVIEW_DISPATCH_TOKEN: ${{ secrets.REVIEW_DISPATCH_TOKEN }}
+        run: |
+          set -eu
+          case "$PR" in
+            "" | *[!0-9]*) echo "invalid pr" >&2; exit 1 ;;
+          esac
+          body="$(printf '{"ref":"main","inputs":{"repo":"3106k/ui","pr":"%s","dry_run":"false"}}' "$PR")"
+          printf 'header = "Authorization: token %s"\n' "$REVIEW_DISPATCH_TOKEN" |
+            curl --fail --silent --show-error --retry 3 --config - \
+              -H 'Content-Type: application/json' -d "$body" \
+              https://git.tail86420.ts.net/api/v1/repos/microgram/review-harness/actions/workflows/github-review.yaml/dispatches
