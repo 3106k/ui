@@ -1,6 +1,15 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "files": { "includes": ["**", "!dist", "!storybook-static"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 120 },
-  "css": { "parser": { "tailwindDirectives": true } }
+  "files": {
+    "includes": ["**", "!dist", "!storybook-static", "!.changeset"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  }
 }
