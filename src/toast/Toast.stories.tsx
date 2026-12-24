@@ -69,6 +69,20 @@ export const CloseToast: Story = {
   },
 };
 
+// 閉じるボタンに UA の背景・枠が出ない
+export const CloseNoUaChrome: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (成功)" }));
+    await settled("「CI 用」を失効しました");
+    await userEvent.hover(await screen.findByRole("dialog"));
+    const close = await screen.findByRole("button", { name: "閉じる" });
+    const style = getComputedStyle(close);
+    await expect(style.borderTopStyle).toBe("solid");
+    await expect(style.borderTopWidth).toBe("0px");
+    await expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  },
+};
+
 // Tab で Close に届くとフォーカスが乗り、aria-hidden が外れる
 // (axe はトーストをモーダル扱いして aria-hidden-focus を検査しないので、ここで確かめる)
 export const KeyboardClose: Story = {

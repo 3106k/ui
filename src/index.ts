@@ -9,7 +9,8 @@ export { AppShell, type AppShellProps } from "./app-shell/AppShell";
 export { AppShellMenuButton, type AppShellMenuButtonProps } from "./app-shell/AppShellMenuButton";
 export { Avatar, type AvatarProps } from "./avatar/Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge/Badge";
-export { Button, type ButtonProps } from "./button/Button";
+export { Button, type ButtonProps, type ButtonVariant } from "./button/Button";
+export { ButtonLink, type ButtonLinkProps } from "./button/ButtonLink";
 export {
   Card,
   CardBody,
@@ -99,5 +100,6 @@ export {
   TabsTab,
   type TabsTabProps,
 } from "./tabs/Tabs";
+export { TextLink, type TextLinkProps } from "./text-link/TextLink";
 export { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from "./toast/Toast";
 export { Tooltip, type TooltipProps } from "./tooltip/Tooltip";

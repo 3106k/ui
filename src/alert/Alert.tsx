@@ -36,6 +36,7 @@ export function Alert({
 }: AlertProps): JSX.Element {
   const t = tones[tone];
   const m = useMessages().alert;
+  const prefix = toneLabel ?? m[tone];
   return (
     <div
       {...props}
@@ -50,7 +51,7 @@ export function Alert({
         {t.icon}
       </svg>
       <div className="ui:min-w-0 ui:flex-1 ui:basis-60">
-        <span className="ui:sr-only">{toneLabel ?? m[tone]}: </span>
+        {prefix !== "" && <span className="ui:sr-only">{prefix}: </span>}
         {title != null && title !== false && <p className="ui:m-0 ui:font-semibold">{title}</p>}
         {children != null && children !== false && (
           <div className={cx("ui:m-0", title != null && title !== false && "ui:mt-1")}>{children}</div>

@@ -29,7 +29,7 @@ export function AppShellMenuButton({ label, className }: AppShellMenuButtonProps
       aria-controls={menu.drawerId}
       onClick={() => menu.onOpenChange(!menu.open)}
       className={cx(
-        "ui:flex ui:h-8 ui:w-8 ui:flex-none ui:items-center ui:justify-center ui:rounded-control ui:border ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary ui:md:hidden",
+        "ui:flex ui:h-8 ui:w-8 ui:flex-none ui:items-center ui:justify-center ui:rounded-control ui:border ui:border-solid ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary ui:md:hidden",
         className,
       )}
     >

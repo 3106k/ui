@@ -15,7 +15,7 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
 export function Spinner({ label, className, ...props }: SpinnerProps): JSX.Element {
   const m = useMessages();
   return (
-    <span {...props} role="status" className={cx("ui:inline-flex", className)}>
+    <span role="status" {...props} className={cx("ui:inline-flex", className)}>
       <svg
         width="16"
         height="16"

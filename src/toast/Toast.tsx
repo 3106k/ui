@@ -59,7 +59,7 @@ function Toasts({ viewportLabel, closeLabel }: { viewportLabel?: string; closeLa
             </BaseToast.Content>
             <BaseToast.Close
               aria-label={closeLabel ?? m.close}
-              className="ui:flex-none ui:rounded-control ui:px-1 ui:text-muted ui:hover:text-foreground ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
+              className="ui:flex-none ui:rounded-control ui:border-0 ui:border-solid ui:bg-transparent ui:px-1 ui:text-muted ui:hover:text-foreground ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
             >
               ×
             </BaseToast.Close>

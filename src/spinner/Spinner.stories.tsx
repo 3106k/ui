@@ -20,6 +20,15 @@ export const Default: Story = {
   },
 };
 
+// 利用側の role / aria で上書きできる
+export const RoleOverride: Story = {
+  args: { role: "progressbar", "aria-label": "アップロード", label: "送信中" },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("status")).toBeNull();
+    await expect(canvas.getByRole("progressbar", { name: "アップロード" })).toBeInTheDocument();
+  },
+};
+
 export const CustomLabel: Story = {
   args: { label: "請求を計算中" },
   play: async ({ canvas }) => {

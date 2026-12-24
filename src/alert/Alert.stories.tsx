@@ -47,6 +47,22 @@ export const Success: Story = {
   },
 };
 
+// toneLabel="" なら前置しない (": " が残らない)
+export const EmptyToneLabel: Story = {
+  args: { toneLabel: "", title: "メンテナンス", children: "今夜 2:00 から" },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.textContent).not.toContain(": ");
+    await expect(canvasElement.textContent).toBe("メンテナンス今夜 2:00 から");
+  },
+};
+
+export const ToneLabelPrefix: Story = {
+  args: { tone: "danger", title: "失敗" },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.textContent).toContain("エラー: 失敗");
+  },
+};
+
 export const NoticeDark: Story = { ...Notice, globals: { theme: "dark" } };
 export const ErrorAlertDark: Story = { ...ErrorAlert, globals: { theme: "dark" } };
 export const WarningDark: Story = { ...Warning, globals: { theme: "dark" } };

@@ -33,6 +33,18 @@ import "@microgram/ui/fonts.css";
 
 Bundles Inter (`--ui-font-sans`), Noto Sans JP and JetBrains Mono (`--ui-font-mono`) as variable woff2 (weight axis only, `font-display: swap`). The files are split by `unicode-range`, so the browser downloads only the subsets for characters actually used. `url()` is relative to `fonts.css`, so Vite and Next.js (Turbopack and webpack) resolve every url, and plain static hosting works. It is a separate entry from `styles.css`: skip it to provide your own fonts (the tokens fall back to `Inter` / `Noto Sans JP` / `JetBrains Mono` by plain name, then system fonts).
 
+**CSP and Vite.** Vite inlines assets under `build.assetsInlineLimit` (4 KiB by default) as `data:` URIs, so the small woff2 subsets in `fonts.css` become `data:font/woff2;...` and are blocked by an app whose CSP narrows `font-src` (e.g. `font-src 'self'`). Keep fonts as files:
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  build: {
+    // never inline .woff2; undefined = Vite's default rule for everything else
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+  },
+});
+```
+
 Font licenses (the package is `MIT AND OFL-1.1`; the font files are OFL-1.1, license texts in `dist/fonts/LICENSE-*`): Inter (© The Inter Project Authors), Noto Sans JP (© The Noto Project Authors) and JetBrains Mono (© JetBrains s.r.o.) are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org), repackaged by [Fontsource](https://fontsource.org).
 
 Requires React 18.3+ or 19.
