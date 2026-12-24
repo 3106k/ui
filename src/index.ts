@@ -25,6 +25,8 @@ export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } 
 export { RadioGroup, type RadioGroupProps, type RadioOption } from "./choice/RadioGroup";
 export { Switch, type SwitchProps } from "./choice/Switch";
 export { Collapsible, type CollapsibleProps } from "./collapsible/Collapsible";
+export { Combobox, type ComboboxOption, type ComboboxProps } from "./combobox/Combobox";
+export { DateField, type DateFieldProps } from "./date-field/DateField";
 export { Dialog, DialogClose, type DialogProps } from "./dialog/Dialog";
 export { Field, type FieldProps } from "./field/Field";
 export { Textarea, type TextareaProps } from "./field/Textarea";
@@ -45,6 +47,7 @@ export {
   MenuSeparator,
   type MenuSeparatorProps,
 } from "./menu/Menu";
+export { NumberField, type NumberFieldProps } from "./number-field/NumberField";
 export { PageHeader, type PageHeaderProps } from "./page-header/PageHeader";
 export {
   Pagination,
