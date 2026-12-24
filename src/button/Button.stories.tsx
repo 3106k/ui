@@ -75,17 +75,23 @@ export const AsLink: Story = {
       <ButtonLink href="/billing" variant="secondary">
         請求
       </ButtonLink>
+      <Button variant="secondary">ボタン</Button>
       <ButtonLink render={<a href="/custom" />} variant="danger">
         差し替え
       </ButtonLink>
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(canvas.queryByRole("button", { name: /キー一覧へ|請求|差し替え/ })).toBeNull();
     const link = canvas.getByRole("link", { name: "キー一覧へ" });
     await expect(link).toHaveAttribute("href", "/keys");
     await expect(getComputedStyle(link).textDecorationLine).toBe("none");
-    await expect(getComputedStyle(link).borderTopStyle).not.toBe("outset");
+    // <a> でも Button と同じ高さ (content-box だと secondary は border 分だけ高くなる)
+    const height = canvas.getByRole("button", { name: "ボタン" }).getBoundingClientRect().height;
+    await expect(height).toBe(32);
+    for (const name of ["キー一覧へ", "請求", "差し替え"]) {
+      await expect(canvas.getByRole("link", { name }).getBoundingClientRect().height).toBe(height);
+    }
     await expect(canvas.getByRole("link", { name: "差し替え" })).toHaveAttribute("href", "/custom");
   },
 };

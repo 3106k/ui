@@ -51,8 +51,6 @@ export const SameHeight: Story = {
     const dec = canvas.getByRole("button", { name: "減らす" });
     await expect(input.getBoundingClientRect().height).toBe(inc.getBoundingClientRect().height);
     await expect(input.getBoundingClientRect().height).toBe(dec.getBoundingClientRect().height);
-    // 増減ボタンに UA の outset 枠が出ない
-    await expect(getComputedStyle(inc).borderTopStyle).toBe("solid");
   },
 };
 

@@ -79,7 +79,8 @@
   --ui-color-scrim: rgb(12 14 20 / 0.7);
 }
 
-/* Base UI が Select のポップアップで差し込む <style> の代わり (style-src を絞った CSP で拒否されるため、部品側で止めている)。同じ内容 */
+/* 今の Select では使っていない (alignItemWithTrigger / ScrollArrow を使うときに効く)。
+   Base UI が Select のポップアップで差し込む <style> の代わり (style-src を絞った CSP で拒否されるため、部品側で止めている)。同じ内容 */
 @layer base {
   .base-ui-disable-scrollbar {
     scrollbar-width: none;

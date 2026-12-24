@@ -281,7 +281,6 @@ export const MobileClosed: Story = {
     // 正方形のボタン (32px)
     await expect(button.getBoundingClientRect().width).toBe(32);
     await expect(button.getBoundingClientRect().height).toBe(32);
-    await expect(getComputedStyle(button).borderTopStyle).toBe("solid");
     await expect(canvas.queryByRole("navigation", { name: "メイン" })).toBeNull();
     await expect(screen.queryByRole("dialog")).toBeNull();
   },

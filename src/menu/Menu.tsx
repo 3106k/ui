@@ -23,7 +23,7 @@ export function Menu({ trigger, children, className, open, onOpenChange }: MenuP
         <BaseMenu.Positioner sideOffset={4} align="end" className="ui:z-50">
           <BaseMenu.Popup
             className={cx(
-              "ui:min-w-40 ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0",
+              "ui:box-border ui:min-w-40 ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0",
               className,
             )}
           >

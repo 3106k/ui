@@ -51,7 +51,7 @@ export function Select({
           </BaseSelect.Trigger>
           <BaseSelect.Portal>
             <BaseSelect.Positioner sideOffset={4} alignItemWithTrigger={false} className="ui:z-50">
-              <BaseSelect.Popup className="ui:min-w-(--anchor-width) ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none">
+              <BaseSelect.Popup className="ui:box-border ui:min-w-(--anchor-width) ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none">
                 <BaseSelect.List>
                   {options.map((o) => (
                     <BaseSelect.Item

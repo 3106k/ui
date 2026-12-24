@@ -11,7 +11,10 @@ export type ButtonLinkProps = ComponentProps<"a"> & {
   render?: useRender.ComponentProps<"a">["render"];
 };
 
-/** ボタンの見た目のリンク。role は link のまま (Button に render={<a/>} を渡すと role=button になるので、こちらを使う) */
+/**
+ * ボタンの見た目のリンク。role は link のまま (Button に render={<a/>} を渡すと role=button になるので、こちらを使う)。
+ * 無効にはできない: 無効にしたいときは Button を使う。Button の data-disabled 用の見た目 (薄く・cursor) は ButtonLink では効かない
+ */
 export function ButtonLink({ variant = "primary", render, className, ...props }: ButtonLinkProps): JSX.Element {
   return useRender({
     defaultTagName: "a",

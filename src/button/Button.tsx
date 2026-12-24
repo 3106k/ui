@@ -15,7 +15,7 @@ export type ButtonVariant = keyof typeof variants;
 /** Button と ButtonLink が共有する見た目 */
 export function buttonClass(variant: ButtonVariant): string {
   return cx(
-    "ui:inline-flex ui:h-8 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-3.5 ui:font-sans ui:text-body ui:font-semibold",
+    "ui:box-border ui:inline-flex ui:h-8 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-3.5 ui:font-sans ui:text-body ui:font-semibold",
     "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
     "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
     variants[variant],
