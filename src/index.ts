@@ -1,5 +1,12 @@
+export {
+  Accordion,
+  AccordionItem,
+  type AccordionItemProps,
+  type AccordionProps,
+} from "./accordion/Accordion";
 export { Alert, type AlertProps, type AlertTone } from "./alert/Alert";
 export { AppShell, type AppShellProps } from "./app-shell/AppShell";
+export { Avatar, type AvatarProps } from "./avatar/Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge/Badge";
 export { Button, type ButtonProps } from "./button/Button";
 export {
@@ -14,6 +21,7 @@ export {
   CardTitle,
   type CardTitleProps,
 } from "./card/Card";
+export { Collapsible, type CollapsibleProps } from "./collapsible/Collapsible";
 export { Dialog, DialogClose, type DialogProps } from "./dialog/Dialog";
 export { Field, type FieldProps } from "./field/Field";
 export { TextField, type TextFieldProps } from "./field/TextField";
@@ -41,6 +49,7 @@ export {
   type PaginationProps,
 } from "./pagination/Pagination";
 export { Popover, type PopoverProps } from "./popover/Popover";
+export { Meter, type MeterProps, type MeterTone, Progress, type ProgressProps } from "./progress/Progress";
 export { Select, type SelectOption, type SelectProps } from "./select/Select";
 export { Separator, type SeparatorProps } from "./separator/Separator";
 export {
