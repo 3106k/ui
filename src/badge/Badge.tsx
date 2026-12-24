@@ -4,7 +4,8 @@ import { cx } from "../cx";
 
 export type BadgeTone = "success" | "warning" | "danger" | "info" | "neutral";
 
-const tones: Record<BadgeTone, { bg: string; icon: ReactNode }> = {
+/** Alert と共有する (index.ts からは出さない) */
+export const tones: Record<BadgeTone, { bg: string; icon: ReactNode }> = {
   success: {
     bg: "ui:bg-success-subtle",
     icon: (
