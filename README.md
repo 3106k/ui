@@ -36,3 +36,9 @@ Bundles Inter (`--ui-font-sans`), Noto Sans JP and JetBrains Mono (`--ui-font-mo
 Font licenses (the package is `MIT AND OFL-1.1`; the font files are OFL-1.1, license texts in `dist/fonts/LICENSE-*`): Inter (© The Inter Project Authors), Noto Sans JP (© The Noto Project Authors) and JetBrains Mono (© JetBrains s.r.o.) are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org), repackaged by [Fontsource](https://fontsource.org).
 
 Requires React 18.3+ or 19.
+
+### AppShell on small screens
+
+Below `md` (48rem) the sidebar is hidden and `<Header>` shows a hamburger button that opens it as a left drawer (Escape, scrim click, or selecting a `SidebarItem` closes it; focus returns to the button). State is uncontrolled; pass `open` / `onOpenChange` to control it. If you pass something other than `<Header>` as `header`, place `<AppShellMenuButton />` in it, otherwise there is no way to open the sidebar on small screens.
+
+While the drawer is open below `md`, the `sidebar` is rendered twice (the `md` column is only hidden with CSS). Avoid fixed `id`s and children that hold state (e.g. a form being typed into) inside the sidebar.

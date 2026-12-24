@@ -1,9 +1,13 @@
 "use client";
 import { useRender } from "@base-ui/react/use-render";
-import { type ComponentProps, type JSX, type ReactNode, use, useId } from "react";
+import { type ComponentProps, type JSX, type ReactNode, useContext, useId } from "react";
 import { DrawerCloseContext } from "../app-shell/context";
 import { cx } from "../cx";
 
+/**
+ * AppShell の中では、md 未満でドロワーが開いている間だけサイドバーが 2 つ描画される (md 以上の列は CSS で隠れるだけ)。
+ * 固定の id や、状態を持つ子 (入力中のフォームなど) を入れないこと。
+ */
 export type SidebarProps = {
   /** 上部のロゴ・製品名 */
   brand?: ReactNode;
@@ -63,7 +67,7 @@ export type SidebarItemProps = ComponentProps<"a"> & {
 
 export function SidebarItem({ current, render, className, onClick, ...props }: SidebarItemProps): JSX.Element {
   // ドロワーの中なら、選択 (リンク遷移) で閉じる
-  const closeDrawer = use(DrawerCloseContext);
+  const closeDrawer = useContext(DrawerCloseContext);
   const link = useRender({
     defaultTagName: "a",
     render,
@@ -71,7 +75,9 @@ export function SidebarItem({ current, render, className, onClick, ...props }: S
       ...props,
       onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
         onClick?.(e);
-        closeDrawer?.();
+        // 新しいタブで開く操作 (中クリック・修飾キー付き) では今のページに居続けるので閉じない。
+        // defaultPrevented は見ない: ルーターの <Link> は遷移を自分で行うために preventDefault するので、それでも閉じる必要がある
+        if (e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) closeDrawer?.();
       },
       ...(current && { "aria-current": "page" }),
       className: cx(

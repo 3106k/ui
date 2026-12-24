@@ -6,6 +6,7 @@ export {
 } from "./accordion/Accordion";
 export { Alert, type AlertProps, type AlertTone } from "./alert/Alert";
 export { AppShell, type AppShellProps } from "./app-shell/AppShell";
+export { AppShellMenuButton, type AppShellMenuButtonProps } from "./app-shell/AppShellMenuButton";
 export { Avatar, type AvatarProps } from "./avatar/Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge/Badge";
 export { Button, type ButtonProps } from "./button/Button";

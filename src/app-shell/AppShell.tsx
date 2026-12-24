@@ -4,9 +4,9 @@ import { type JSX, type ReactNode, useCallback, useEffect, useId, useRef, useSta
 import { DrawerCloseContext, ShellMenuContext } from "./context";
 
 export type AppShellProps = {
-  /** 左のサイドバー。<Sidebar> を渡す。md 未満ではドロワーになる */
+  /** 左のサイドバー。<Sidebar> を渡す。md 未満ではドロワーになる (開いている間は 2 つ描画される。固定 id と状態を持つ子に注意) */
   sidebar: ReactNode;
-  /** 上部のヘッダー。<Header> を渡す。md 未満ではハンバーガーボタンが出る */
+  /** 上部のヘッダー。<Header> を渡す。md 未満ではハンバーガーボタンが出る。<Header> 以外を渡すときは <AppShellMenuButton> を置く */
   header: ReactNode;
   /** 本文。<main> の中に置かれ、ここだけスクロールする */
   children: ReactNode;
@@ -41,23 +41,30 @@ export function AppShell({
   );
   const drawerId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const close = useCallback(() => setOpen(false), [setOpen]);
 
-  // 開いたまま広い幅になったらドロワーを閉じる (ボタンが消え、閉じる手段がなくなるため)
+  // 広い幅ではドロワーは開けない (ボタンが消え、見えない modal が外側を inert にしてしまう)。
+  // 開いたまま広くなったときも、広い幅のまま open=true を渡されたときも閉じる
   useEffect(() => {
     if (!open) return;
     const mq = window.matchMedia(WIDE);
+    if (mq.matches) {
+      close();
+      return;
+    }
     const onChange = (e: MediaQueryListEvent) => e.matches && close();
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [open, close]);
 
   return (
-    <ShellMenuContext value={{ open, onOpenChange: setOpen, drawerId, triggerRef }}>
+    <ShellMenuContext.Provider value={{ open, onOpenChange: setOpen, drawerId, triggerRef }}>
       <div className="ui:fixed ui:inset-0 ui:grid ui:grid-cols-[minmax(0,1fr)] ui:grid-rows-[auto_minmax(0,1fr)] ui:bg-background ui:font-sans ui:text-body ui:text-foreground ui:md:grid-cols-[16rem_minmax(0,1fr)]">
         <div className="ui:row-span-2 ui:hidden ui:min-h-0 ui:md:block">{sidebar}</div>
         {header}
         <main
+          ref={mainRef}
           // スクロール領域はキーボードで操作できる必要がある (axe: scrollable-region-focusable)。中にフォーカス可能な要素がない場合も効く
           // biome-ignore lint/a11y/noNoninteractiveTabindex: 上記の理由
           tabIndex={0}
@@ -72,13 +79,14 @@ export function AppShell({
           <Dialog.Popup
             id={drawerId}
             aria-label={drawerLabel}
-            finalFocus={triggerRef}
-            className="ui:fixed ui:inset-y-0 ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:transition-transform ui:motion-reduce:transition-none ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden"
+            // 閉じたあとのフォーカス: 狭い幅ならボタン。広い幅で閉じた (ボタンは display:none) なら本文
+            finalFocus={() => (window.matchMedia(WIDE).matches ? mainRef.current : triggerRef.current)}
+            className="ui:fixed ui:inset-y-0 ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-transform ui:motion-reduce:transition-none ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden"
           >
-            <DrawerCloseContext value={close}>{sidebar}</DrawerCloseContext>
+            <DrawerCloseContext.Provider value={close}>{sidebar}</DrawerCloseContext.Provider>
           </Dialog.Popup>
         </Dialog.Portal>
       </Dialog.Root>
-    </ShellMenuContext>
+    </ShellMenuContext.Provider>
   );
 }

@@ -4,7 +4,7 @@ import { expect, screen, waitFor, within } from "storybook/test";
 import { Button } from "../button/Button";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
 import { PageHeader } from "../page-header/PageHeader";
-import { Sidebar, SidebarGroup, SidebarItem } from "../sidebar/Sidebar";
+import { Sidebar, SidebarGroup, SidebarItem, type SidebarItemProps } from "../sidebar/Sidebar";
 import { AppShell, type AppShellProps } from "./AppShell";
 
 // 画面の骨組みの確認用。実際の利用側は render に TanStack Router の <Link> などを渡す
@@ -23,9 +23,9 @@ const keys = [
 ];
 
 function ApiKeysScreen({
-  onLogsClick,
+  logsProps,
   ...props
-}: Pick<AppShellProps, "open" | "onOpenChange"> & { onLogsClick?: ComponentProps<"a">["onClick"] }) {
+}: Pick<AppShellProps, "open" | "onOpenChange"> & { logsProps?: Partial<SidebarItemProps> }) {
   return (
     <AppShell
       {...props}
@@ -41,7 +41,7 @@ function ApiKeysScreen({
               API キー
             </SidebarItem>
             <SidebarItem href="#keys">Webhook</SidebarItem>
-            <SidebarItem href="#keys" onClick={onLogsClick}>
+            <SidebarItem href="#keys" {...logsProps}>
               ログ
             </SidebarItem>
           </SidebarGroup>
@@ -278,6 +278,9 @@ export const MobileClosed: Story = {
   play: async ({ canvas }) => {
     const button = canvas.getByRole("button", { name: "メニューを開く" });
     await expect(button).toHaveAttribute("aria-expanded", "false");
+    // 正方形のボタン (32px)
+    await expect(button.getBoundingClientRect().width).toBe(32);
+    await expect(button.getBoundingClientRect().height).toBe(32);
     await expect(canvas.queryByRole("navigation", { name: "メイン" })).toBeNull();
     await expect(screen.queryByRole("dialog")).toBeNull();
   },
@@ -339,9 +342,11 @@ export const MobileSelectItem: Story = {
   globals: mobile,
   render: () => (
     <ApiKeysScreen
-      onLogsClick={(e) => {
-        e.preventDefault();
-        document.body.dataset.logsClicked = "";
+      logsProps={{
+        onClick: (e) => {
+          e.preventDefault();
+          document.body.dataset.logsClicked = "";
+        },
       }}
     />
   ),
@@ -379,5 +384,101 @@ export const MobileControlled: Story = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.getByText("閉じている")).toBeInTheDocument());
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+};
+
+// 修飾キー付き・中クリック (新しいタブで開く操作) では閉じない。遷移はテストページが動かないよう preventDefault する
+export const MobileModifiedClickKeepsOpen: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen logsProps={{ onClick: (e) => e.preventDefault() }} />,
+  play: async ({ canvas, userEvent }) => {
+    const { drawer } = await openDrawer({ canvas, userEvent });
+    const link = within(drawer).getByRole("link", { name: "ログ" });
+    for (const key of ["Control", "Meta", "Shift", "Alt"]) {
+      await userEvent.keyboard(`{${key}>}`);
+      await userEvent.click(link);
+      await userEvent.keyboard(`{/${key}}`);
+      await expect(screen.getByRole("dialog")).toBeInTheDocument();
+    }
+    // 中クリック
+    link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 1 }));
+    await expect(screen.getByRole("dialog")).toBeInTheDocument();
+    // 修飾キーなしの左クリックなら閉じる
+    await userEvent.click(link);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
+};
+
+// render で差し替えたリンク (ルーターの <Link> 相当。自分で preventDefault して遷移する) でも閉じ、利用側の onClick も呼ばれる
+export const MobileRouterLink: Story = {
+  globals: mobile,
+  render: () => (
+    <ApiKeysScreen
+      logsProps={{
+        render: (
+          <Link
+            to="#keys"
+            onClick={(e) => {
+              e.preventDefault();
+            }}
+          />
+        ),
+        onClick: () => {
+          document.body.dataset.logsClicked = "";
+        },
+      }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const { button, drawer } = await openDrawer({ canvas, userEvent });
+    const link = within(drawer).getByRole("link", { name: "ログ" });
+    await expect(link).toHaveAttribute("data-router-link");
+    await userEvent.click(link);
+    await expect(document.body).toHaveAttribute("data-logs-clicked");
+    delete document.body.dataset.logsClicked;
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+// 広い幅のまま open=true を渡されても、ドロワーは開かず (modal で外側を塞がず) onOpenChange(false) で閉じる
+export const WideControlledOpenCloses: Story = {
+  render: () => <ControlledScreen />,
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(screen.getByText("閉じている")).toBeInTheDocument());
+    await expect(screen.queryByRole("dialog")).toBeNull();
+    await expect(canvas.getByRole("main")).not.toHaveAttribute("aria-hidden");
+    await expect(canvas.getByRole("navigation", { name: "メイン" })).toBeVisible();
+  },
+};
+
+// 狭い幅で開いたまま広い幅に変わると閉じ、フォーカスは (display:none のボタンではなく) 本文に行く
+export const MobileWidensWhileOpen: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas, userEvent }) => {
+    const real = window.matchMedia.bind(window);
+    let wide = false;
+    const listeners = new Set<(e: MediaQueryListEvent) => void>();
+    window.matchMedia = (q: string) => {
+      if (!q.includes("48rem")) return real(q);
+      return {
+        get matches() {
+          return wide;
+        },
+        media: q,
+        addEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.add(l),
+        removeEventListener: (_: string, l: (e: MediaQueryListEvent) => void) => listeners.delete(l),
+      } as unknown as MediaQueryList;
+    };
+    try {
+      await openDrawer({ canvas, userEvent });
+      wide = true;
+      for (const l of listeners) l({ matches: true } as MediaQueryListEvent);
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(canvas.getByRole("main")).toHaveFocus());
+    } finally {
+      window.matchMedia = real;
+    }
   },
 };
