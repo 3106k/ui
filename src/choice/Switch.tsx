@@ -40,7 +40,7 @@ export function Switch({
           onCheckedChange={onCheckedChange}
           required={required}
           className={cx(
-            "ui:flex ui:h-5 ui:w-9 ui:flex-none ui:items-center ui:rounded-full ui:border ui:border-muted ui:bg-surface-muted ui:p-0.5",
+            "ui:box-border ui:flex ui:h-5 ui:w-9 ui:flex-none ui:items-center ui:rounded-full ui:border ui:border-muted ui:bg-surface-muted ui:p-0.5",
             "ui:data-checked:border-primary ui:data-checked:bg-primary",
             choiceFocusClass,
           )}

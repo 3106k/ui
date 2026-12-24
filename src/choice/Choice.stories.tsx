@@ -116,6 +116,30 @@ export const RadioWithError: Story = {
 
 export const RadioWithErrorDark: Story = { ...RadioWithError, globals: { theme: "dark" } };
 
+// 部品の寸法が意図どおり (span は content-box なので、border 分が足されない)
+export const Dimensions: Story = {
+  render: () => (
+    <div className="ui:flex ui:flex-col ui:gap-3">
+      <Checkbox label="読み取り" />
+      <RadioGroup label="モード" options={modes} />
+      <Switch label="有効にする" description="無効にするとキーは使えません。" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const size = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return [r.width, r.height];
+    };
+    await expect(size(canvas.getByRole("checkbox", { name: "読み取り" }))).toEqual([16, 16]);
+    for (const radio of canvas.getAllByRole("radio")) await expect(size(radio)).toEqual([16, 16]);
+    const sw = canvas.getByRole("switch", { name: "有効にする" });
+    await expect(size(sw)).toEqual([36, 20]);
+    // 補足文の字下げ = スイッチの幅 + gap (8px)
+    const desc = canvas.getByText("無効にするとキーは使えません。");
+    await expect(getComputedStyle(desc).paddingLeft).toBe("44px");
+  },
+};
+
 export const SwitchDisabled: Story = {
   render: () => <Switch label="有効にする" description="無効にするとキーは使えません。" disabled />,
   play: async ({ canvas }) => {

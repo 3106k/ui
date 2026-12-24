@@ -33,9 +33,25 @@ import "@microgram/ui/fonts.css";
 
 Bundles Inter (`--ui-font-sans`), Noto Sans JP and JetBrains Mono (`--ui-font-mono`) as variable woff2 (weight axis only, `font-display: swap`). The files are split by `unicode-range`, so the browser downloads only the subsets for characters actually used. `url()` is relative to `fonts.css`, so Vite and Next.js (Turbopack and webpack) resolve every url, and plain static hosting works. It is a separate entry from `styles.css`: skip it to provide your own fonts (the tokens fall back to `Inter` / `Noto Sans JP` / `JetBrains Mono` by plain name, then system fonts).
 
+**CSP and Vite.** Vite inlines assets under `build.assetsInlineLimit` (4 KiB by default) as `data:` URIs, so the small woff2 subsets in `fonts.css` become `data:font/woff2;...` and are blocked by an app whose CSP narrows `font-src` (e.g. `font-src 'self'`). Keep fonts as files:
+
+```ts
+// vite.config.ts
+export default defineConfig({
+  build: {
+    // never inline .woff2; undefined = Vite's default rule for everything else
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+  },
+});
+```
+
 Font licenses (the package is `MIT AND OFL-1.1`; the font files are OFL-1.1, license texts in `dist/fonts/LICENSE-*`): Inter (© The Inter Project Authors), Noto Sans JP (© The Noto Project Authors) and JetBrains Mono (© JetBrains s.r.o.) are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org), repackaged by [Fontsource](https://fontsource.org).
 
 Requires React 18.3+ or 19.
+
+### CSP
+
+Works under a strict CSP: `style-src 'self'` (no `'unsafe-inline'`) is fine. The only Base UI part this library uses that injects a `<style>` is the `Select` popup (the scrollbar-hiding CSS); `Select` turns that off (`CSPProvider disableStyleElements`). That CSS only matters for `alignItemWithTrigger` / scroll arrows, which `Select` does not use, so nothing is lost. Inside `Select`, settings of an outer `CSPProvider` (e.g. `nonce`) do not apply; `Select` emits no `<style>`, so no nonce is needed. Combobox, Menu, Popover, Dialog, Tooltip, Toast etc. inject no `<style>`. `style=""` attributes are a separate matter (`style-src-attr`, which `style-src` also covers). Setting a style from client-side JavaScript (React's `element.style`, e.g. a Progress indicator's width) is not blocked by CSP. Only a `style="..."` attribute in server-rendered HTML (SSR) is: either allow `'unsafe-inline'` in `style-src-attr` (or use `style-src-elem` instead of `style-src`), or render those components only on the client (see Base UI's CSP docs, "Inline style attributes"). Fonts need `font-src 'self'` (see the Vite note above).
 
 ### AppShell on small screens
 

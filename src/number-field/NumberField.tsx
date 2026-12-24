@@ -25,10 +25,12 @@ export type NumberFieldProps = Pick<
   roleDescriptionLabel?: string;
   /** 数値整形の locale。省略すると UIProvider の locale (無ければブラウザの既定) */
   locale?: string;
+  /** 数値整形 (Intl.NumberFormat のオプション)。桁区切りを外すなら `{ useGrouping: false }` */
+  format?: Intl.NumberFormatOptions;
 };
 
 const stepperClass =
-  "ui:flex ui:h-8 ui:w-8 ui:flex-none ui:items-center ui:justify-center ui:border ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary ui:disabled:cursor-not-allowed ui:disabled:opacity-50";
+  "ui:flex ui:h-8 ui:w-8 ui:flex-none ui:items-center ui:justify-center ui:border ui:border-solid ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary ui:disabled:cursor-not-allowed ui:disabled:opacity-50";
 
 export function NumberField({
   label,
@@ -50,6 +52,7 @@ export function NumberField({
   decrementLabel,
   roleDescriptionLabel,
   locale,
+  format,
 }: NumberFieldProps): JSX.Element {
   const unitId = useId();
   const m = useMessages().numberField;
@@ -65,6 +68,7 @@ export function NumberField({
         step={step}
         required={required}
         locale={locale ?? providerLocale}
+        format={format}
       >
         <BaseNumberField.Group className="ui:flex ui:items-center">
           <BaseNumberField.Decrement

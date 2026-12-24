@@ -10,12 +10,13 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
 
 /**
  * 読み込み中。role="status" で、label が読み上げられる。
+ * props の role で上書きできる (role={undefined} は既定の status のまま)。外したいときは role="none" などを渡す。上書きすると status として読まれず、label も読み上げられなくなる
  * role="status" は、中身ごと後から挿入すると読まれないことがある。先に置いた領域の中に出すか、領域の aria-busy と組み合わせる
  */
-export function Spinner({ label, className, ...props }: SpinnerProps): JSX.Element {
+export function Spinner({ label, className, role, ...props }: SpinnerProps): JSX.Element {
   const m = useMessages();
   return (
-    <span {...props} role="status" className={cx("ui:inline-flex", className)}>
+    <span {...props} role={role ?? "status"} className={cx("ui:inline-flex", className)}>
       <svg
         width="16"
         height="16"

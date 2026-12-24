@@ -63,7 +63,7 @@ export function Checkbox({
           indeterminate={indeterminate}
           required={group ? group.required : required}
           className={cx(
-            "ui:flex ui:size-4 ui:flex-none ui:items-center ui:justify-center ui:rounded-[3px] ui:border ui:border-muted ui:bg-surface ui:text-primary-foreground",
+            "ui:box-border ui:flex ui:size-4 ui:flex-none ui:items-center ui:justify-center ui:rounded-[3px] ui:border ui:border-muted ui:bg-surface ui:text-primary-foreground",
             "ui:data-checked:border-primary ui:data-checked:bg-primary ui:data-indeterminate:border-primary ui:data-indeterminate:bg-primary",
             "ui:data-invalid:border-danger",
             choiceFocusClass,

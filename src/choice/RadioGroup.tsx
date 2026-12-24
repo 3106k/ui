@@ -69,7 +69,7 @@ export function RadioGroup({
               <Radio.Root
                 value={o.value}
                 className={cx(
-                  "ui:flex ui:size-4 ui:flex-none ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-muted ui:bg-surface",
+                  "ui:box-border ui:flex ui:size-4 ui:flex-none ui:items-center ui:justify-center ui:rounded-full ui:border ui:border-muted ui:bg-surface",
                   "ui:data-checked:border-primary ui:data-invalid:border-danger",
                   choiceFocusClass,
                 )}

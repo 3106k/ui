@@ -27,6 +27,26 @@ export const Default: Story = {
   },
 };
 
+// 開いても <style> が差し込まれない (style-src 'self' の CSP で拒否されない)。止めた <style> は alignItemWithTrigger・スクロール矢印用で、この Select はどちらも使わないので不要
+export const NoInjectedStyle: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "モード" }));
+    await screen.findByRole("listbox");
+    // Base UI の <style> (href・precedence が base-ui…)。CSPProvider を外すと、これで落ちることを確かめてある
+    await expect(document.querySelectorAll("style[href^='base-ui'], style[data-precedence^='base-ui']").length).toBe(0);
+  },
+};
+
+// ポップアップの幅がトリガーと同じ (content-box だと padding・border 分だけ広くなる)
+export const PopupMatchesTrigger: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "モード" });
+    await userEvent.click(trigger);
+    const popup = (await screen.findByRole("listbox")).parentElement as HTMLElement;
+    await expect(popup.getBoundingClientRect().width).toBe(trigger.getBoundingClientRect().width);
+  },
+};
+
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "モード" });

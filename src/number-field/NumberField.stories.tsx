@@ -43,6 +43,32 @@ export const Keyboard: Story = {
   },
 };
 
+// 入力欄と増減ボタンの高さがそろう (preflight なしでも)
+export const SameHeight: Story = {
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "使用量の上限" });
+    const inc = canvas.getByRole("button", { name: "増やす" });
+    const dec = canvas.getByRole("button", { name: "減らす" });
+    await expect(input.getBoundingClientRect().height).toBe(inc.getBoundingClientRect().height);
+    await expect(input.getBoundingClientRect().height).toBe(dec.getBoundingClientRect().height);
+  },
+};
+
+// 桁区切りは format で外せる
+export const Format: Story = {
+  args: { defaultValue: 1234567, max: undefined, format: { useGrouping: false } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "使用量の上限" })).toHaveValue("1234567");
+  },
+};
+
+export const Grouping: Story = {
+  args: { defaultValue: 1234567, max: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "使用量の上限" })).toHaveValue("1,234,567");
+  },
+};
+
 export const WithError: Story = {
   args: { error: "上限は 0〜100 GB の範囲で入力してください", defaultValue: 120, max: undefined },
   play: async ({ canvas }) => {
