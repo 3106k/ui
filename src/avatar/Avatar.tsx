@@ -24,6 +24,10 @@ function initials(name: string): string {
   return chars.join("").toUpperCase();
 }
 
+/**
+ * ユーザーの顔。名前は外枠の `aria-label` で読まれる。名前のテキストを横に並べるときは、二重読みを避けるため
+ * `aria-hidden` を渡して Avatar を読み上げ対象から外してよい (`<Avatar name="…" aria-hidden />`)。
+ */
 export function Avatar({ name, src, size = "md", className, ...props }: AvatarProps): JSX.Element {
   return (
     <BaseAvatar.Root

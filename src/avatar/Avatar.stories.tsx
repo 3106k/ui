@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { Avatar } from "./Avatar";
 
 // ヘッダーのユーザー表示。画像が無い・読めないときは頭文字
@@ -22,6 +22,16 @@ export const Initials: Story = {
   play: async ({ canvas }) => {
     const avatar = canvas.getByRole("img", { name: "山田 太郎" });
     await expect(avatar).toHaveTextContent("山太");
+  },
+};
+
+// 画像が読めるとき: 名前は name のまま (画像の alt は空)、頭文字は出ない
+const dot = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+export const WithImage: Story = {
+  args: { src: dot },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.queryByText("山太")).not.toBeInTheDocument());
+    await expect(canvas.getByRole("img", { name: "山田 太郎" })).toBeInTheDocument();
   },
 };
 

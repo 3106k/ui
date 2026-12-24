@@ -19,6 +19,7 @@ export const Export: Story = {
   play: async ({ canvas }) => {
     const bar = canvas.getByRole("progressbar", { name: "エクスポート中" });
     await expect(bar).toHaveAttribute("aria-valuenow", "40");
+    await expect(bar).toHaveAttribute("aria-valuetext", "40%");
     await expect(canvas.getByText("40%")).toBeInTheDocument();
   },
 };
@@ -27,7 +28,20 @@ export const Export: Story = {
 export const Indeterminate: Story = {
   args: { label: "準備中", value: null },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("progressbar", { name: "準備中" })).not.toHaveAttribute("aria-valuenow");
+    const bar = canvas.getByRole("progressbar", { name: "準備中" });
+    await expect(bar).not.toHaveAttribute("aria-valuenow");
+    await expect(bar).toHaveAttribute("aria-valuetext", "処理中");
+  },
+};
+
+// 利用側の aria-valuetext は消さない
+export const CustomValueText: Story = {
+  args: { label: "準備中", value: null, "aria-valuetext": "ファイルを読み込んでいます" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("progressbar", { name: "準備中" })).toHaveAttribute(
+      "aria-valuetext",
+      "ファイルを読み込んでいます",
+    );
   },
 };
 
@@ -41,10 +55,15 @@ export const MonthlyUsage: Story = {
       <Meter label="ストレージ" value={82} tone="warning" />
       <Meter label="シート数" value={97} tone="danger" />
       <Meter label="帯域" value={30} />
+      <Meter label="非表示" value={10} showValue={false} />
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("meter", { name: "ストレージ" })).toHaveAttribute("aria-valuenow", "82");
+    const storage = canvas.getByRole("meter", { name: "ストレージ" });
+    await expect(storage).toHaveAttribute("aria-valuenow", "82");
+    await expect(storage).toHaveAttribute("aria-valuetext", "82%");
+    await expect(canvas.getByRole("meter", { name: "非表示" })).toHaveAttribute("aria-valuetext", "10%");
+    await expect(canvas.queryByText("10%")).not.toBeInTheDocument();
     await expect(canvas.getByText("97%")).toBeInTheDocument();
   },
 };

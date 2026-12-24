@@ -23,20 +23,16 @@ export function Chevron(): JSX.Element {
 export const panelClass =
   "ui:h-(--accordion-panel-height) ui:overflow-hidden ui:text-body ui:transition-[height] ui:duration-150 ui:data-ending-style:h-0 ui:data-starting-style:h-0 ui:motion-reduce:transition-none";
 
-export type AccordionProps = Omit<ComponentProps<typeof BaseAccordion.Root>, "value" | "defaultValue"> & {
-  /** 開いておく項目の value (複数なら複数)。指定しなければ全部閉じて始まる */
-  defaultOpen?: string[];
-};
+export type AccordionProps = ComponentProps<typeof BaseAccordion.Root>;
 
 /**
  * 見出しのボタンで開閉する一覧。既定は同時に 1 つだけ開く。`multiple` で複数同時に開ける。
- * 項目は value を必ず付ける (defaultOpen がそれを指す)。
+ * 項目は value を必ず付ける。開く項目は `defaultValue` / `value` (value の配列) で指す (Base UI のまま)。
  */
-export function Accordion({ defaultOpen, className, ...props }: AccordionProps): JSX.Element {
+export function Accordion({ className, ...props }: AccordionProps): JSX.Element {
   return (
     <BaseAccordion.Root
       {...props}
-      defaultValue={defaultOpen}
       className={cx(
         "ui:rounded-card ui:border ui:border-border ui:bg-surface ui:font-sans ui:text-foreground",
         typeof className === "string" && className,
