@@ -238,9 +238,9 @@ export const SingleErrors: Story = {
 
 export const SingleErrorsDark: Story = { ...SingleErrors, globals: { theme: "dark" } };
 
-// 無効な見出しは薄くする (WCAG の無効な部品の例外)。axe は div の見出しの薄さを拾うので、この story だけ a11y を切る
+// 無効な見出しは薄くする (WCAG の無効な部品の例外)。axe は div の見出しの薄さを拾うので、この story だけ color-contrast の規則を切る (ほかの規則は検査する)
 export const GroupDisabled: Story = {
-  parameters: { a11y: { test: "off" } },
+  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
   render: () => (
     <CheckboxGroup label="権限" disabled>
       <Checkbox value="read" label="読み取り" />
