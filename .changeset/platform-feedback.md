@@ -9,6 +9,6 @@ microgram-platform に当てて見つかった不具合を直し、リンク用�
 - NumberField: `format` (Intl.NumberFormat のオプション。桁区切りを外すなら `{ useGrouping: false }`) を通せるようにした。
 - Spinner: `role` などの props を上書きできるようにした (role="status" は既定値)。
 - Alert: `toneLabel=""` のとき、読み上げ用に ": " だけが残らないようにした。
-- Select: ポップアップを開くと Base UI が `<style>` を差し込み、`style-src 'self'` の CSP で拒否されていたのを直した (`disableStyleElements` を有効にし、同じ CSS を styles.css に入れた)。
+- Select: ポップアップを開くと Base UI が `<style>` を差し込み、`style-src 'self'` の CSP で拒否されていたのを直した (`disableStyleElements` を有効にした。Select の中では外側の CSPProvider の設定は効かないが、`<style>` を出さないので nonce は不要)。
 - README: CSP の節と、Vite の `assetsInlineLimit` で fonts.css の woff2 が data: URI になる問題の回避策を追記。
-破壊的変更なし。
+破壊的変更なし。ただし見た目の寸法が変わる (上の「寸法」)。

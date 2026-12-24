@@ -30,8 +30,12 @@ export const Default: Story = {
 // 開いても <style> が差し込まれない (style-src 'self' の CSP で拒否されない)。同じ CSS は styles.css 側にある
 export const NoInjectedStyle: Story = {
   play: async ({ canvas, userEvent }) => {
+    const before = document.querySelectorAll("style").length;
     await userEvent.click(canvas.getByRole("combobox", { name: "モード" }));
     await screen.findByRole("listbox");
+    // 開く前後で <style> が増えない (React 19 が head に hoist する <style> も数える)
+    await expect(document.querySelectorAll("style").length).toBe(before);
+    // Base UI の <style> (href・precedence が base-ui…)。CSPProvider を外すと、これで落ちることを確かめてある
     await expect(document.querySelectorAll("style[href^='base-ui'], style[data-precedence^='base-ui']").length).toBe(0);
   },
 };
