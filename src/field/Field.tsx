@@ -40,11 +40,14 @@ export function Field({ label, description, error, name, disabled, className, ch
   );
 }
 
-/** 入力欄・セレクトのトリガーで共有する見た目 */
-export const controlClass: string = cx(
-  "ui:h-8 ui:w-full ui:rounded-control ui:border ui:border-border ui:bg-surface ui:px-2.5 ui:font-sans ui:text-body ui:text-foreground",
+/** 入力欄・セレクトのトリガー・複数行入力で共有する見た目 (高さは含まない) */
+export const controlSurfaceClass: string = cx(
+  "ui:w-full ui:rounded-control ui:border ui:border-border ui:bg-surface ui:px-2.5 ui:font-sans ui:text-body ui:text-foreground",
   "ui:placeholder:text-muted",
   "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
   "ui:data-invalid:border-danger",
   "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
 );
+
+/** 1 行の入力欄・セレクトのトリガー */
+export const controlClass: string = cx("ui:h-8", controlSurfaceClass);
