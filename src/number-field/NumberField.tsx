@@ -2,6 +2,7 @@
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { type JSX, type ReactNode, useId } from "react";
 import { controlClass, Field, type FieldProps } from "../field/Field";
+import { useIntlLocale, useMessages } from "../i18n/UIProvider";
 
 export type NumberFieldProps = Pick<
   FieldProps,
@@ -20,6 +21,10 @@ export type NumberFieldProps = Pick<
   /** 増減ボタンの aria-label */
   incrementLabel?: string;
   decrementLabel?: string;
+  /** 入力欄の aria-roledescription (読み上げ用) */
+  roleDescriptionLabel?: string;
+  /** 数値整形の locale。省略すると UIProvider の locale (無ければブラウザの既定) */
+  locale?: string;
 };
 
 const stepperClass =
@@ -41,10 +46,14 @@ export function NumberField({
   required,
   placeholder,
   unit,
-  incrementLabel = "増やす",
-  decrementLabel = "減らす",
+  incrementLabel,
+  decrementLabel,
+  roleDescriptionLabel,
+  locale,
 }: NumberFieldProps): JSX.Element {
   const unitId = useId();
+  const m = useMessages().numberField;
+  const providerLocale = useIntlLocale();
   return (
     <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
       <BaseNumberField.Root
@@ -55,20 +64,27 @@ export function NumberField({
         max={max}
         step={step}
         required={required}
+        locale={locale ?? providerLocale}
       >
         <BaseNumberField.Group className="ui:flex ui:items-center">
-          <BaseNumberField.Decrement aria-label={decrementLabel} className={`${stepperClass} ui:rounded-l-control`}>
+          <BaseNumberField.Decrement
+            aria-label={decrementLabel ?? m.decrement}
+            className={`${stepperClass} ui:rounded-l-control`}
+          >
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M2.5 6h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </BaseNumberField.Decrement>
           <BaseNumberField.Input
             placeholder={placeholder}
-            aria-roledescription="数値"
+            aria-roledescription={roleDescriptionLabel ?? m.roleDescription}
             aria-describedby={unit != null ? unitId : undefined}
             className={`${controlClass} ui:min-w-0 ui:flex-1 ui:rounded-none ui:border-x-0 ui:text-center ui:tabular-nums`}
           />
-          <BaseNumberField.Increment aria-label={incrementLabel} className={`${stepperClass} ui:rounded-r-control`}>
+          <BaseNumberField.Increment
+            aria-label={incrementLabel ?? m.increment}
+            className={`${stepperClass} ui:rounded-r-control`}
+          >
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
               <path d="M2.5 6h7M6 2.5v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>

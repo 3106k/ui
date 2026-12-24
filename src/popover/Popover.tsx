@@ -2,6 +2,7 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import type { JSX, ReactElement, ReactNode } from "react";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 export type PopoverProps = {
   /** 開くきっかけになる要素。Button などをそのまま渡す */
@@ -20,11 +21,12 @@ export function Popover({
   trigger,
   title,
   children,
-  closeLabel = "閉じる",
+  closeLabel,
   className,
   open,
   onOpenChange,
 }: PopoverProps): JSX.Element {
+  const m = useMessages();
   return (
     <BasePopover.Root open={open} onOpenChange={onOpenChange}>
       <BasePopover.Trigger render={trigger} />
@@ -39,7 +41,7 @@ export function Popover({
             <div className="ui:flex ui:items-start ui:justify-between ui:gap-2">
               <BasePopover.Title className="ui:text-title ui:font-semibold">{title}</BasePopover.Title>
               <BasePopover.Close
-                aria-label={closeLabel}
+                aria-label={closeLabel ?? m.popover.close}
                 className="ui:-mt-1 ui:-mr-1 ui:inline-flex ui:size-7 ui:flex-none ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:bg-transparent ui:text-muted ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
               >
                 <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">

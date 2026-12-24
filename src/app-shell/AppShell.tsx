@@ -1,6 +1,7 @@
 "use client";
 import { Dialog } from "@base-ui/react/dialog";
 import { type JSX, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { useMessages } from "../i18n/UIProvider";
 import { DrawerCloseContext, ShellMenuContext } from "./context";
 
 export type AppShellProps = {
@@ -28,8 +29,9 @@ export function AppShell({
   children,
   open: openProp,
   onOpenChange,
-  drawerLabel = "メニュー",
+  drawerLabel,
 }: AppShellProps): JSX.Element {
+  const m = useMessages();
   const [inner, setInner] = useState(false);
   const open = openProp ?? inner;
   const setOpen = useCallback(
@@ -78,7 +80,7 @@ export function AppShell({
           <Dialog.Backdrop className="ui:fixed ui:inset-0 ui:bg-scrim ui:transition-opacity ui:motion-reduce:transition-none ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0 ui:md:hidden" />
           <Dialog.Popup
             id={drawerId}
-            aria-label={drawerLabel}
+            aria-label={drawerLabel ?? m.appShell.drawer}
             // 閉じたあとのフォーカス: 狭い幅ならボタン。広い幅で閉じた (ボタンは display:none) なら本文
             finalFocus={() => (window.matchMedia(WIDE).matches ? mainRef.current : triggerRef.current)}
             className="ui:fixed ui:inset-y-0 ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-transform ui:motion-reduce:transition-none ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden"

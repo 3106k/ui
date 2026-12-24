@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { type ComponentProps, type JSX, type ReactNode, useContext, useId } from "react";
 import { DrawerCloseContext } from "../app-shell/context";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 /**
  * AppShell の中では、md 未満でドロワーが開いている間だけサイドバーが 2 つ描画される (md 以上の列は CSS で隠れるだけ)。
@@ -19,13 +20,14 @@ export type SidebarProps = {
   children: ReactNode;
 };
 
-export function Sidebar({ brand, label = "メイン", footer, children }: SidebarProps): JSX.Element {
+export function Sidebar({ brand, label, footer, children }: SidebarProps): JSX.Element {
+  const m = useMessages();
   return (
     <div className="ui:box-border ui:flex ui:h-full ui:flex-col ui:gap-5 ui:overflow-y-auto ui:border-r ui:border-border ui:bg-sidebar ui:px-3 ui:py-4">
       {brand && (
         <div className="ui:flex ui:items-center ui:gap-2.5 ui:px-2 ui:py-1 ui:text-title ui:font-semibold">{brand}</div>
       )}
-      <nav aria-label={label} className="ui:flex ui:flex-col ui:gap-4">
+      <nav aria-label={label ?? m.sidebar.label} className="ui:flex ui:flex-col ui:gap-4">
         {children}
       </nav>
       {footer && <div className="ui:mt-auto ui:px-3 ui:text-caption ui:text-muted">{footer}</div>}

@@ -2,10 +2,9 @@
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { type BadgeTone, tones } from "../badge/Badge";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 export type AlertTone = Exclude<BadgeTone, "neutral">;
-
-const toneLabels: Record<AlertTone, string> = { info: "情報", success: "成功", warning: "注意", danger: "エラー" };
 
 export type AlertProps = Omit<ComponentProps<"div">, "title"> & {
   /** 状態。Badge と同じ形のアイコンと地の色で伝える (既定 info) */
@@ -28,7 +27,7 @@ export type AlertProps = Omit<ComponentProps<"div">, "title"> & {
  */
 export function Alert({
   tone = "info",
-  toneLabel = toneLabels[tone],
+  toneLabel,
   title,
   action,
   className,
@@ -36,6 +35,7 @@ export function Alert({
   ...props
 }: AlertProps): JSX.Element {
   const t = tones[tone];
+  const m = useMessages().alert;
   return (
     <div
       {...props}
@@ -50,7 +50,7 @@ export function Alert({
         {t.icon}
       </svg>
       <div className="ui:min-w-0 ui:flex-1 ui:basis-60">
-        <span className="ui:sr-only">{toneLabel}: </span>
+        <span className="ui:sr-only">{toneLabel ?? m[tone]}: </span>
         {title != null && title !== false && <p className="ui:m-0 ui:font-semibold">{title}</p>}
         {children != null && children !== false && (
           <div className={cx("ui:m-0", title != null && title !== false && "ui:mt-1")}>{children}</div>

@@ -1,6 +1,7 @@
 "use client";
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { type JSX, type ReactNode, useMemo } from "react";
+import { useMessages } from "../i18n/UIProvider";
 
 export type ToastApi = {
   success: (title: ReactNode, description?: ReactNode) => void;
@@ -34,12 +35,13 @@ const icons = {
   ),
 };
 
-function Toasts(): JSX.Element {
+function Toasts({ viewportLabel, closeLabel }: { viewportLabel?: string; closeLabel?: string }): JSX.Element {
+  const m = useMessages().toast;
   const { toasts } = BaseToast.useToastManager();
   return (
     <BaseToast.Portal>
       <BaseToast.Viewport
-        aria-label="通知"
+        aria-label={viewportLabel ?? m.viewport}
         className="ui:fixed ui:right-4 ui:bottom-4 ui:z-50 ui:flex ui:w-[min(22rem,calc(100vw-2rem))] ui:flex-col ui:gap-2"
       >
         {toasts.map((toast) => (
@@ -56,7 +58,7 @@ function Toasts(): JSX.Element {
               <BaseToast.Description className="ui:mt-0.5 ui:text-muted" />
             </BaseToast.Content>
             <BaseToast.Close
-              aria-label="閉じる"
+              aria-label={closeLabel ?? m.close}
               className="ui:flex-none ui:rounded-control ui:px-1 ui:text-muted ui:hover:text-foreground ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
             >
               ×
@@ -68,12 +70,20 @@ function Toasts(): JSX.Element {
   );
 }
 
+export type ToastProviderProps = {
+  children: ReactNode;
+  /** 表示領域 (region) の名前 */
+  viewportLabel?: string;
+  /** 各トーストの閉じるボタンの aria-label */
+  closeLabel?: string;
+};
+
 /** アプリの根に 1 つ置く。トーストの表示領域も持つ */
-export function ToastProvider({ children }: { children: ReactNode }): JSX.Element {
+export function ToastProvider({ children, viewportLabel, closeLabel }: ToastProviderProps): JSX.Element {
   return (
     <BaseToast.Provider>
       {children}
-      <Toasts />
+      <Toasts viewportLabel={viewportLabel} closeLabel={closeLabel} />
     </BaseToast.Provider>
   );
 }

@@ -3,6 +3,7 @@ import { Meter as BaseMeter } from "@base-ui/react/meter";
 import { Progress as BaseProgress } from "@base-ui/react/progress";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { cx } from "../cx";
+import { useIntlLocale, useMessages } from "../i18n/UIProvider";
 
 const track =
   "ui:h-2 ui:w-full ui:overflow-hidden ui:rounded-full ui:bg-surface-muted ui:ring-1 ui:ring-border ui:ring-inset";
@@ -15,18 +16,31 @@ export type ProgressProps = Omit<ComponentProps<typeof BaseProgress.Root>, "chil
   value: number | null;
   /** 値を % などで右に表示する (既定 true)。不定のときは出さない */
   showValue?: boolean;
+  /** 不定 (value={null}) のときの読み上げ文言 (aria-valuetext)。aria-valuetext を渡せばそちらが優先 */
+  indeterminateLabel?: string;
 };
 
 /**
- * 進捗。決まった進捗は value、不定は value={null} (読み上げは既定で「処理中」。`aria-valuetext` で変えられる)。
+ * 進捗。決まった進捗は value、不定は value={null} (読み上げは既定で「処理中」。`indeterminateLabel` か `aria-valuetext` で変えられる。Provider の locale が数値整形にも使われる)。
  * 右の「40%」は format なしで value に % を付けて出る (aria-valuetext も同じ)。`format` は value そのものを
  * Intl.NumberFormat で整形する (percent なら 0〜1 を想定)。0〜100 で使うなら渡さない。
  */
-export function Progress({ label, value, showValue = true, className, ...props }: ProgressProps): JSX.Element {
+export function Progress({
+  label,
+  value,
+  showValue = true,
+  indeterminateLabel,
+  className,
+  ...props
+}: ProgressProps): JSX.Element {
+  const m = useMessages();
+  const locale = useIntlLocale();
   return (
     <BaseProgress.Root
+      locale={locale}
       {...props}
-      {...(value == null && props["aria-valuetext"] == null && { "aria-valuetext": "処理中" })}
+      {...(value == null &&
+        props["aria-valuetext"] == null && { "aria-valuetext": indeterminateLabel ?? m.progress.indeterminate })}
       value={value}
       className={cx("ui:flex ui:flex-col ui:gap-1.5 ui:font-sans", typeof className === "string" && className)}
     >
@@ -64,8 +78,10 @@ export type MeterProps = Omit<ComponentProps<typeof BaseMeter.Root>, "children">
  * 右の「82%」は format なしで value に % を付けて出る。`format` は value そのものを整形する (percent なら 0〜1 を想定)。
  */
 export function Meter({ label, tone, showValue = true, className, ...props }: MeterProps): JSX.Element {
+  const locale = useIntlLocale();
   return (
     <BaseMeter.Root
+      locale={locale}
       {...props}
       className={cx("ui:flex ui:flex-col ui:gap-1.5 ui:font-sans", typeof className === "string" && className)}
     >
