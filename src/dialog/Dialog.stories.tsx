@@ -32,3 +32,12 @@ export const Confirm: Story = {
     await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
+
+// ダークでも開いた状態の a11y (コントラスト) を検査する
+export const ConfirmDark: Story = {
+  globals: { theme: "dark" },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "ユーザーを削除" }));
+    await screen.findByRole("dialog", { name: "ユーザーを削除しますか？" });
+  },
+};

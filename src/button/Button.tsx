@@ -5,8 +5,8 @@ import { cx } from "../cx";
 
 const variants = {
   primary: "ui:bg-primary ui:text-primary-foreground ui:hover:opacity-90",
-  secondary: "ui:border ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-black/5",
-  danger: "ui:bg-danger ui:text-primary-foreground ui:hover:opacity-90",
+  secondary: "ui:border ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted",
+  danger: "ui:bg-danger ui:text-danger-foreground ui:hover:opacity-90",
 } as const;
 
 export type ButtonProps = ComponentProps<typeof BaseButton> & {
@@ -18,7 +18,7 @@ export function Button({ variant = "primary", className, ...props }: ButtonProps
     <BaseButton
       {...props}
       className={cx(
-        "ui:inline-flex ui:h-9 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-4 ui:text-sm ui:font-medium",
+        "ui:inline-flex ui:h-8 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-3.5 ui:font-sans ui:text-body ui:font-semibold",
         "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
         "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
         variants[variant],
