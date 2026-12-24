@@ -29,6 +29,14 @@ export const RoleOverride: Story = {
   },
 };
 
+// role={undefined} でも status のまま。外したいときは role="none" などを渡す
+export const RoleUndefined: Story = {
+  args: { role: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toBeInTheDocument();
+  },
+};
+
 export const CustomLabel: Story = {
   args: { label: "請求を計算中" },
   play: async ({ canvas }) => {

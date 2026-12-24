@@ -27,7 +27,7 @@ export const Default: Story = {
   },
 };
 
-// 開いても <style> が差し込まれない (style-src 'self' の CSP で拒否されない)。同じ CSS は styles.css 側にある
+// 開いても <style> が差し込まれない (style-src 'self' の CSP で拒否されない)。止めた <style> は alignItemWithTrigger・スクロール矢印用で、この Select はどちらも使わないので不要
 export const NoInjectedStyle: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "モード" }));

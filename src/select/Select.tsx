@@ -29,7 +29,7 @@ export function Select({
 }: SelectProps): JSX.Element {
   return (
     <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
-      {/* SelectPopup が差し込む <style> は style-src を絞った CSP で拒否されるので止め、同じ CSS は styles.css に持つ */}
+      {/* SelectPopup が差し込む <style> は style-src を絞った CSP で拒否されるので止める (alignItemWithTrigger もスクロール矢印も使わないので、その CSS は不要) */}
       <CSPProvider disableStyleElements>
         <BaseSelect.Root items={options} value={value} defaultValue={defaultValue} onValueChange={onValueChange}>
           <BaseSelect.Trigger
