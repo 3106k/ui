@@ -1,6 +1,7 @@
 "use client";
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { AppShellMenuButton } from "../app-shell/AppShellMenuButton";
 import { cx } from "../cx";
 
 export type HeaderProps = {
@@ -8,12 +9,17 @@ export type HeaderProps = {
   breadcrumbs?: ReactNode;
   /** 右側の slot。ユーザー表示・バッジなど */
   children?: ReactNode;
+  /** md 未満で出るサイドバー開閉ボタンの名前 (AppShell の中でだけ出る) */
+  menuLabel?: string;
 };
 
-export function Header({ breadcrumbs, children }: HeaderProps): JSX.Element {
+export function Header({ breadcrumbs, children, menuLabel = "メニューを開く" }: HeaderProps): JSX.Element {
   return (
     <header className="ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3 ui:border-b ui:border-border ui:bg-surface ui:px-5 ui:py-2">
-      <div>{breadcrumbs}</div>
+      <div className="ui:flex ui:items-center ui:gap-3">
+        <AppShellMenuButton label={menuLabel} />
+        {breadcrumbs}
+      </div>
       <div className="ui:flex ui:items-center ui:gap-2.5">{children}</div>
     </header>
   );
