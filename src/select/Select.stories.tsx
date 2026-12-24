@@ -27,6 +27,20 @@ export const Default: Story = {
   },
 };
 
+// 開いても <style> が差し込まれない (style-src 'self' の CSP で拒否されない)。同じ CSS は styles.css 側にある
+export const NoInjectedStyle: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const violations: string[] = [];
+    const onViolation = (e: SecurityPolicyViolationEvent) => violations.push(e.violatedDirective);
+    document.addEventListener("securitypolicyviolation", onViolation);
+    await userEvent.click(canvas.getByRole("combobox", { name: "モード" }));
+    await screen.findByRole("listbox");
+    await expect(document.querySelectorAll("style[href^='base-ui'], style[data-precedence^='base-ui']").length).toBe(0);
+    await expect(violations).toEqual([]);
+    document.removeEventListener("securitypolicyviolation", onViolation);
+  },
+};
+
 export const Keyboard: Story = {
   play: async ({ args, canvas, userEvent }) => {
     const trigger = canvas.getByRole("combobox", { name: "モード" });

@@ -10,3 +10,4 @@ microgram-platform に当てて見つかった不具合を直し、リンク用�
 - Alert: `toneLabel=""` のとき、読み上げ用に ": " だけが残らないようにした。
 - README: Vite の `assetsInlineLimit` で fonts.css の woff2 が data: URI になり CSP の `font-src` に拒否される問題の回避策を Fonts の節に追記。
 破壊的変更なし。
+- Select: ポップアップを開くと Base UI が `<style>` を差し込み、`style-src 'self'` の CSP で拒否されていたのを直した (`disableStyleElements` を有効にし、同じ CSS を styles.css に入れた)。README に CSP の節を追記。

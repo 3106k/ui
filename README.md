@@ -49,6 +49,10 @@ Font licenses (the package is `MIT AND OFL-1.1`; the font files are OFL-1.1, lic
 
 Requires React 18.3+ or 19.
 
+### CSP
+
+Works under a strict CSP: `style-src 'self'` (no `'unsafe-inline'`) is fine. The only Base UI part this library uses that injects a `<style>` is the `Select` popup (the scrollbar-hiding CSS); `Select` turns that off (`CSPProvider disableStyleElements`) and ships the same CSS in `styles.css`. Combobox, Menu, Popover, Dialog, Tooltip, Toast etc. inject no `<style>`. Fonts need `font-src 'self'` (see the Vite note above).
+
 ### AppShell on small screens
 
 Below `md` (48rem) the sidebar is hidden and `<Header>` shows a hamburger button that opens it as a left drawer (Escape, scrim click, or selecting a `SidebarItem` closes it; focus returns to the button). State is uncontrolled; pass `open` / `onOpenChange` to control it. If you pass something other than `<Header>` as `header`, place `<AppShellMenuButton />` in it, otherwise there is no way to open the sidebar on small screens.
