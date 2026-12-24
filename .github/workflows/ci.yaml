@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    # ARC_ENABLED=true で homelab の ARC (arc-ui-ci) に乗せる。変数を消せば GitHub-hosted に戻る。
+    # ARC_ENABLED=true で homelab の ARC (arc-ui-ci、非特権・Docker なし) に乗せる。変数を消せば GitHub-hosted に戻る。
     # fork の PR は常に GitHub-hosted (homelab で他人のコードを動かさない)。
     runs-on: >-
       ${{ vars.ARC_ENABLED == 'true'
@@ -37,10 +37,8 @@ jobs:
       - run: pnpm check:package
 
   test:
-    runs-on: >-
-      ${{ vars.ARC_ENABLED == 'true'
-       && !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)
-       && 'arc-ui-ci' || 'ubuntu-24.04' }}
+    # ARC の runner は非特権 (sudo 不可) なので、Chromium の system deps を入れるこの job は GitHub-hosted 固定。
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

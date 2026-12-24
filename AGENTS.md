@@ -22,5 +22,5 @@ Node は `.nvmrc` (24 系)、pnpm は `packageManager` の版を使う。
 - main は ruleset で保護。PR (squash) でだけ入る
 - 利用側に影響する変更は `pnpm changeset` で changeset を足す。main に入ると Version PR ができ、それをマージすると npm に公開される
 - 公開は `.github/workflows/release.yaml` (GitHub-hosted 固定・trusted publishing)。NPM_TOKEN は使わない
-- CI は `vars.ARC_ENABLED == 'true'` のとき homelab の ARC (`arc-ui-ci`) で走る。fork の PR は常に GitHub-hosted
+- CI の `check` は `vars.ARC_ENABLED == 'true'` のとき homelab の ARC (`arc-ui-ci`、非特権・Docker も sudo も無い) で走る。fork の PR と Chromium を使う `test` は常に GitHub-hosted
 - GitHub Actions は commit SHA で固定する (リポジトリ設定で必須)
