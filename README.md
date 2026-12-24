@@ -26,3 +26,4 @@ Overriding tokens: write light overrides on `:root` and dark overrides on `[data
 Fonts: tokens name Inter / Noto Sans JP (`--ui-font-sans`) but the font files are not shipped; load them in your app.
 
 Requires React 18.3+ or 19.
+<!-- review-harness verification -->
