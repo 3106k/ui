@@ -1,0 +1,98 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
+import { Button } from "../button/Button";
+import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "./Table";
+
+const keys = [
+  ["本番サーバー", "mk_live_4f9a", "live", "2026-03-12", "2 分前", "有効"],
+  ["決済バッチ", "mk_live_b21c", "live", "2026-06-01", "1 時間前", "有効"],
+  ["ステージング", "mk_test_77de", "test", "2026-08-20", "昨日", "有効"],
+] as const;
+
+const head = (
+  <TableHeader>
+    <TableRow>
+      <TableHead>名前</TableHead>
+      <TableHead>prefix</TableHead>
+      <TableHead>モード</TableHead>
+      <TableHead>作成日</TableHead>
+      <TableHead>最終使用</TableHead>
+      <TableHead>状態</TableHead>
+    </TableRow>
+  </TableHeader>
+);
+
+const meta: Meta<typeof Table> = { component: Table };
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const ApiKeys: Story = {
+  render: (args) => (
+    <>
+      <p style={{ margin: "0 0 8px", fontSize: 12 }}>3 件中 1–3 件を表示</p>
+      <Table {...args}>
+        <TableCaption>API キー一覧</TableCaption>
+        {head}
+        <TableBody>
+          {keys.map(([name, prefix, mode, created, used, status]) => (
+            <TableRow key={prefix}>
+              <TableCell className="ui:font-semibold">{name}</TableCell>
+              <TableCell className="ui:font-mono ui:text-caption ui:text-muted">{prefix}…</TableCell>
+              <TableCell>{mode}</TableCell>
+              <TableCell className="ui:text-muted">{created}</TableCell>
+              <TableCell className="ui:text-muted">{used}</TableCell>
+              <TableCell>{status}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    // 外枠は caption を名前にした region で、キーボードで届く
+    const region = canvas.getByRole("region", { name: "API キー一覧" });
+    await expect(region).toHaveAttribute("tabindex", "0");
+    // 見出し行の下線は残り、最後の行だけ消える
+    const rows = canvas.getAllByRole("row");
+    await expect(getComputedStyle(rows[0]).borderBottomWidth).toBe("1px");
+    await expect(getComputedStyle(rows[rows.length - 1]).borderBottomWidth).toBe("0px");
+    await expect(canvas.getAllByRole("columnheader")).toHaveLength(6);
+    await expect(canvas.getAllByRole("row")).toHaveLength(4);
+    await expect(canvas.getByRole("columnheader", { name: "名前" })).toHaveAttribute("scope", "col");
+  },
+};
+
+export const Empty: Story = {
+  render: (args) => (
+    <Table {...args}>
+      {head}
+      <TableBody>
+        <TableEmpty
+          colSpan={6}
+          title="条件に合う API キーはありません"
+          description="モードや状態の条件をゆるめてください。"
+          action={<Button variant="secondary">条件をクリア</Button>}
+        />
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("条件に合う API キーはありません")).toBeInTheDocument();
+    await expect(canvas.getByRole("cell")).toHaveAttribute("colspan", "6");
+  },
+};
+
+export const AriaLabel: Story = {
+  render: (args) => (
+    <Table {...args} aria-label="キー一覧">
+      {head}
+      <TableBody />
+    </Table>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("region", { name: "キー一覧" })).toBeInTheDocument();
+  },
+};
+
+export const ApiKeysDark: Story = { ...ApiKeys, globals: { theme: "dark" } };
+export const EmptyDark: Story = { ...Empty, globals: { theme: "dark" } };

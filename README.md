@@ -23,6 +23,8 @@ Set `data-theme="dark"` on `<html>` to switch to dark; without it the UI is ligh
 
 Overriding tokens: write light overrides on `:root` and dark overrides on `[data-theme="dark"]` (same `--ui-*` names), both **after** the library CSS and **outside** any `@layer`. `:root` and `[data-theme="dark"]` have equal specificity and the library's dark block is unlayered, so source order decides (a `:root` override would also win in dark unless the dark one comes after it).
 
+Tooltip is a visual hint only and is not announced by screen readers. Give icon-only buttons an `aria-label`.
+
 Fonts: tokens name Inter / Noto Sans JP (`--ui-font-sans`) but the font files are not shipped; load them in your app.
 
 Requires React 18.3+ or 19.
