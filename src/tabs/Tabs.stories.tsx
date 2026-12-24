@@ -31,7 +31,7 @@ export const UsageAndBilling: Story = {
   },
 };
 
-// 左右キーでタブ間のフォーカスが動き (無効のタブは飛ばす)、Enter で切り替わる
+// 左右キーでタブ間のフォーカスが動き (無効のタブにもフォーカスは移るが、選べない)、Enter で切り替わる
 export const KeyboardNavigation: Story = {
   play: async ({ canvas, userEvent }) => {
     const usage = canvas.getByRole("tab", { name: "使用量" });
@@ -44,6 +44,12 @@ export const KeyboardNavigation: Story = {
     await expect(canvas.getByRole("tabpanel", { name: "請求" })).toHaveTextContent("¥18,420");
     await userEvent.keyboard("{ArrowLeft}");
     await waitFor(() => expect(usage).toHaveFocus());
+    // 無効のタブにフォーカスが移っても、Enter で選択は変わらない
+    const limits = canvas.getByRole("tab", { name: "上限" });
+    limits.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(limits).toHaveAttribute("aria-selected", "false");
+    await expect(billing).toHaveAttribute("aria-selected", "true");
   },
 };
 

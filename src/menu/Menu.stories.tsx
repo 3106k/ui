@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
-import { Menu, MenuItem, MenuSeparator } from "./Menu";
+import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "./Menu";
 
 // API キー一覧の行の操作メニュー
 const meta: Meta<typeof Menu> = {
@@ -47,9 +47,28 @@ async function openAndSettle(
 export const RowActions: Story = {
   play: async ({ canvas, userEvent }) => {
     const { menu } = await openAndSettle(canvas, userEvent);
-    await expect(screen.getAllByRole("menuitem")).toHaveLength(4 - 1);
+    await expect(screen.getAllByRole("menuitem")).toHaveLength(3);
     await expect(screen.getByRole("separator")).toBeInTheDocument();
     await waitFor(() => expect(menu).toContainElement(document.activeElement as HTMLElement));
+    // 危険な項目 (danger / danger-subtle) のハイライト時のコントラストも a11y 検査に載せる
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "失効" })).toHaveFocus());
+  },
+};
+
+// リンクの項目は render で <a> (利用側はルーターの Link) を渡す
+export const WithLink: Story = {
+  args: {
+    children: (
+      <>
+        <MenuLinkItem render={<a href="#details" />}>詳細を開く</MenuLinkItem>
+        <MenuItem>コピー</MenuItem>
+      </>
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    await openAndSettle(canvas, userEvent);
+    await expect(screen.getByRole("menuitem", { name: "詳細を開く" })).toHaveAttribute("href", "#details");
   },
 };
 
@@ -61,16 +80,11 @@ export const KeyboardNavigation: Story = {
     await userEvent.keyboard("{Enter}");
     const menu = await screen.findByRole("menu");
     await waitFor(() => expect(menu).toContainElement(document.activeElement as HTMLElement));
-    // フォーカスが入った項目から ↓ を押すたび、次の項目に移る (最後は先頭に戻る)
-    const focused = () => document.activeElement?.textContent;
-    const seen = new Set<string | null | undefined>([focused()]);
-    for (let i = 0; i < 3 && !seen.has("失効"); i++) {
-      const before = focused();
-      await userEvent.keyboard("{ArrowDown}");
-      await waitFor(() => expect(focused()).not.toBe(before));
-      seen.add(focused());
-    }
-    await expect(screen.getByRole("menuitem", { name: "失効" })).toHaveFocus();
+    // End で最後の「失効」、↑ で区切り線を飛ばして「名前を変更」
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "失効" })).toHaveFocus());
+    await userEvent.keyboard("{ArrowUp}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "名前を変更" })).toHaveFocus());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -81,8 +95,7 @@ export const RowActionsDark: Story = {
   globals: { theme: "dark" },
   play: async ({ canvas, userEvent }) => {
     await openAndSettle(canvas, userEvent);
-    // 危険な項目 (danger / danger-subtle) のコントラストも見るため、ハイライトさせて終える
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+    await userEvent.keyboard("{End}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "失効" })).toHaveFocus());
   },
 };

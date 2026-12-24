@@ -35,26 +35,29 @@ export function Menu({ trigger, children, className, open, onOpenChange }: MenuP
   );
 }
 
+const itemClass = (tone: "neutral" | "danger"): string =>
+  cx(
+    "ui:flex ui:h-8 ui:cursor-default ui:items-center ui:gap-2 ui:rounded-control ui:px-2 ui:outline-none",
+    tone === "danger" ? "ui:text-danger ui:data-highlighted:bg-danger-subtle" : "ui:data-highlighted:bg-primary-subtle",
+    "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
+  );
+
 export type MenuItemProps = ComponentProps<typeof BaseMenu.Item> & {
   /** 失効・削除など危険な操作は "danger" */
   tone?: "neutral" | "danger";
 };
 
-/** リンクにするときは Base UI 流に render で <a> や <Link> を渡す */
 export function MenuItem({ tone = "neutral", className, ...props }: MenuItemProps): JSX.Element {
-  return (
-    <BaseMenu.Item
-      {...props}
-      className={cx(
-        "ui:flex ui:h-8 ui:cursor-default ui:items-center ui:gap-2 ui:rounded-control ui:px-2 ui:outline-none",
-        tone === "danger"
-          ? "ui:text-danger ui:data-highlighted:bg-danger-subtle"
-          : "ui:data-highlighted:bg-primary-subtle",
-        "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
-        typeof className === "string" && className,
-      )}
-    />
-  );
+  return <BaseMenu.Item {...props} className={cx(itemClass(tone), typeof className === "string" && className)} />;
+}
+
+export type MenuLinkItemProps = ComponentProps<typeof BaseMenu.LinkItem> & {
+  tone?: "neutral" | "danger";
+};
+
+/** リンクの項目。ルーターの Link は <MenuLinkItem render={<Link to="…" />}> で渡す */
+export function MenuLinkItem({ tone = "neutral", className, ...props }: MenuLinkItemProps): JSX.Element {
+  return <BaseMenu.LinkItem {...props} className={cx(itemClass(tone), typeof className === "string" && className)} />;
 }
 
 export type MenuSeparatorProps = ComponentProps<typeof Separator>;

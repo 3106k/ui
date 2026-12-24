@@ -42,6 +42,8 @@ export const KeyDetails: Story = {
   play: async ({ canvas, userEvent }) => {
     const { popup } = await openAndSettle(canvas, userEvent);
     await expect(popup).toHaveTextContent("mk_live_4f9a…");
+    // 開いた直後にフォーカスがポップアップの中に入る
+    await waitFor(() => expect(popup).toContainElement(document.activeElement as HTMLElement));
   },
 };
 
