@@ -29,6 +29,14 @@ export {
   Header,
   type HeaderProps,
 } from "./header/Header";
+export {
+  Menu,
+  MenuItem,
+  type MenuItemProps,
+  type MenuProps,
+  MenuSeparator,
+  type MenuSeparatorProps,
+} from "./menu/Menu";
 export { PageHeader, type PageHeaderProps } from "./page-header/PageHeader";
 export {
   Pagination,
@@ -36,6 +44,7 @@ export {
   type PaginationItemProps,
   type PaginationProps,
 } from "./pagination/Pagination";
+export { Popover, type PopoverProps } from "./popover/Popover";
 export { Select, type SelectOption, type SelectProps } from "./select/Select";
 export { Separator, type SeparatorProps } from "./separator/Separator";
 export {
@@ -65,4 +74,15 @@ export {
   TableRow,
   type TableRowProps,
 } from "./table/Table";
+export {
+  Tabs,
+  TabsList,
+  type TabsListProps,
+  TabsPanel,
+  type TabsPanelProps,
+  type TabsProps,
+  TabsTab,
+  type TabsTabProps,
+} from "./tabs/Tabs";
 export { type ToastApi, ToastProvider, useToast } from "./toast/Toast";
+export { Tooltip, type TooltipProps } from "./tooltip/Tooltip";
