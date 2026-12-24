@@ -18,7 +18,16 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "減らす" }));
     await userEvent.click(canvas.getByRole("button", { name: "減らす" }));
     await expect(input).toHaveValue("45");
-    await expect(input).toHaveAccessibleDescription("超えるとアラートを送ります。");
+    await expect(input).toHaveAccessibleDescription("GB 超えるとアラートを送ります。");
+    await expect(input).toHaveAttribute("aria-roledescription", "数値");
+  },
+};
+
+// min で減らすボタンが無効
+export const AtMin: Story = {
+  args: { defaultValue: 0 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "減らす" })).toBeDisabled();
   },
 };
 

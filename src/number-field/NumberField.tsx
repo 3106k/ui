@@ -1,6 +1,6 @@
 "use client";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import type { JSX, ReactNode } from "react";
+import { type JSX, type ReactNode, useId } from "react";
 import { controlClass, Field, type FieldProps } from "../field/Field";
 
 export type NumberFieldProps = Pick<
@@ -44,6 +44,7 @@ export function NumberField({
   incrementLabel = "増やす",
   decrementLabel = "減らす",
 }: NumberFieldProps): JSX.Element {
+  const unitId = useId();
   return (
     <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
       <BaseNumberField.Root
@@ -63,6 +64,8 @@ export function NumberField({
           </BaseNumberField.Decrement>
           <BaseNumberField.Input
             placeholder={placeholder}
+            aria-roledescription="数値"
+            aria-describedby={unit != null ? unitId : undefined}
             className={`${controlClass} ui:min-w-0 ui:flex-1 ui:rounded-none ui:border-x-0 ui:text-center ui:tabular-nums`}
           />
           <BaseNumberField.Increment aria-label={incrementLabel} className={`${stepperClass} ui:rounded-r-control`}>
@@ -70,7 +73,11 @@ export function NumberField({
               <path d="M2.5 6h7M6 2.5v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
             </svg>
           </BaseNumberField.Increment>
-          {unit && <span className="ui:ml-2 ui:flex-none ui:text-muted">{unit}</span>}
+          {unit != null && (
+            <span id={unitId} className="ui:ml-2 ui:flex-none ui:text-muted">
+              {unit}
+            </span>
+          )}
         </BaseNumberField.Group>
       </BaseNumberField.Root>
     </Field>

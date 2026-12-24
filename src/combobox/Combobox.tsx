@@ -1,6 +1,6 @@
 "use client";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
-import type { JSX } from "react";
+import { type JSX, useMemo } from "react";
 import { controlClass, Field, type FieldProps } from "../field/Field";
 
 export type ComboboxOption = { value: string; label: string };
@@ -10,16 +10,13 @@ export type ComboboxProps = Pick<FieldProps, "label" | "description" | "error" |
   placeholder?: string;
   /** 候補が 0 件のときの表示 */
   emptyText?: string;
-  /** 開くボタンの aria-label */
+  /** 開くボタンの aria-label。既定は「<label>の候補を開く」(label が文字列のとき) */
   triggerLabel?: string;
   required?: boolean;
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
 };
-
-const find = (options: readonly ComboboxOption[], v: string | null | undefined): ComboboxOption | null | undefined =>
-  v === undefined ? undefined : (options.find((o) => o.value === v) ?? null);
 
 export function Combobox({
   label,
@@ -31,26 +28,31 @@ export function Combobox({
   options,
   placeholder,
   emptyText = "該当する候補がありません",
-  triggerLabel = "候補を開く",
+  triggerLabel,
   required,
   value,
   defaultValue,
   onValueChange,
 }: ComboboxProps): JSX.Element {
+  // Base UI のコレクション。options を毎回作り直されても、選択は value (文字列) で追う
+  const items = useMemo(
+    () => BaseCombobox.createItems(options, { getValue: (o) => o.value, getLabel: (o) => o.label }),
+    [options],
+  );
   return (
     <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
-      <BaseCombobox.Root<ComboboxOption>
-        items={options}
+      <BaseCombobox.Root
+        items={items}
         required={required}
         autoHighlight
-        value={find(options, value)}
-        defaultValue={find(options, defaultValue)}
-        onValueChange={onValueChange && ((v) => onValueChange(v?.value ?? null))}
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={onValueChange && ((v) => onValueChange(v as string | null))}
       >
         <div className="ui:relative">
           <BaseCombobox.Input placeholder={placeholder} className={`${controlClass} ui:pr-8`} />
           <BaseCombobox.Trigger
-            aria-label={triggerLabel}
+            aria-label={triggerLabel ?? (typeof label === "string" ? `${label}の候補を開く` : "候補を開く")}
             aria-labelledby={undefined}
             className="ui:absolute ui:inset-y-0 ui:right-0 ui:flex ui:w-8 ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:bg-transparent ui:text-muted ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
           >
@@ -69,14 +71,14 @@ export function Combobox({
         <BaseCombobox.Portal>
           <BaseCombobox.Positioner sideOffset={4} className="ui:z-50">
             <BaseCombobox.Popup className="ui:max-h-72 ui:min-w-(--anchor-width) ui:overflow-y-auto ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0">
-              <BaseCombobox.Empty className="ui:px-2 ui:py-1.5 ui:text-muted ui:empty:hidden">
+              <BaseCombobox.Empty className="ui:px-2 ui:py-1.5 ui:text-muted ui:empty:p-0">
                 {emptyText}
               </BaseCombobox.Empty>
               <BaseCombobox.List>
                 {(o: ComboboxOption) => (
                   <BaseCombobox.Item
                     key={o.value}
-                    value={o}
+                    value={o.value}
                     className="ui:flex ui:h-8 ui:cursor-default ui:items-center ui:gap-2 ui:rounded-control ui:px-2 ui:data-highlighted:bg-primary-subtle ui:data-highlighted:outline-none"
                   >
                     <BaseCombobox.ItemIndicator className="ui:w-3 ui:flex-none ui:text-primary">

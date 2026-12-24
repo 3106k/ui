@@ -4,7 +4,7 @@ import type { ComponentProps, JSX } from "react";
 import { controlClass, Field, type FieldProps } from "../field/Field";
 
 /** value / min / max は "YYYY-MM-DD" */
-export type DateFieldProps = Omit<ComponentProps<typeof Input>, "children" | "className" | "type"> &
+export type DateFieldProps = Omit<ComponentProps<typeof Input>, "children" | "className" | "type" | "placeholder"> &
   Pick<FieldProps, "label" | "description" | "error" | "className">;
 
 export function DateField({
