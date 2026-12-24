@@ -25,6 +25,14 @@ Overriding tokens: write light overrides on `:root` and dark overrides on `[data
 
 Tooltip is a visual hint only and is not announced by screen readers. Give icon-only buttons an `aria-label`.
 
-Fonts: tokens name Inter / Noto Sans JP (`--ui-font-sans`) but the font files are not shipped; load them in your app.
+### Fonts
+
+```tsx
+import "@microgram/ui/fonts.css";
+```
+
+Bundles Inter (`--ui-font-sans`), Noto Sans JP and JetBrains Mono (`--ui-font-mono`) as variable woff2 (weight axis only, `font-display: swap`). The files are split by `unicode-range`, so the browser downloads only the subsets for characters actually used. `url()` is relative to `fonts.css`, so Vite and Next.js (Turbopack and webpack) resolve every url, and plain static hosting works. It is a separate entry from `styles.css`: skip it to provide your own fonts (the tokens fall back to `Inter` / `Noto Sans JP` / `JetBrains Mono` by plain name, then system fonts).
+
+Font licenses (the package is `MIT AND OFL-1.1`; the font files are OFL-1.1, license texts in `dist/fonts/LICENSE-*`): Inter (© The Inter Project Authors), Noto Sans JP (© The Noto Project Authors) and JetBrains Mono (© JetBrains s.r.o.) are licensed under the [SIL Open Font License 1.1](https://openfontlicense.org), repackaged by [Fontsource](https://fontsource.org).
 
 Requires React 18.3+ or 19.
