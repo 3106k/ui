@@ -20,13 +20,34 @@ const meta: Meta<typeof Dialog> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// 開いて、開くトランジションが終わる (data-starting-style が外れ opacity 1) まで待つ。
+// a11y 検査は play の後に走るので、これを待たないと半透明のダイアログを検査してしまう。
+async function openAndSettle(
+  canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"],
+  userEvent: Parameters<NonNullable<Story["play"]>>[0]["userEvent"],
+) {
+  const trigger = canvas.getByRole("button", { name: "ユーザーを削除" });
+  await userEvent.click(trigger);
+  const dialog = await screen.findByRole("dialog", { name: "ユーザーを削除しますか？" });
+  await waitFor(() => {
+    expect(dialog).not.toHaveAttribute("data-starting-style");
+    expect(getComputedStyle(dialog).opacity).toBe("1");
+  });
+  return { trigger, dialog };
+}
+
+// 開いた状態のまま終える (a11y 検査が開いたダイアログに当たる)。フォーカスがダイアログ内に入る
 export const Confirm: Story = {
-  // 開く → フォーカスがダイアログ内に入る → Escape で閉じてトリガーにフォーカスが戻る
   play: async ({ canvas, userEvent }) => {
-    const trigger = canvas.getByRole("button", { name: "ユーザーを削除" });
-    await userEvent.click(trigger);
-    const dialog = await screen.findByRole("dialog", { name: "ユーザーを削除しますか？" });
+    const { dialog } = await openAndSettle(canvas, userEvent);
     await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+  },
+};
+
+// 開く → Escape で閉じてトリガーにフォーカスが戻る
+export const CloseWithEscape: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const { trigger } = await openAndSettle(canvas, userEvent);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(trigger).toHaveFocus());
@@ -37,7 +58,6 @@ export const Confirm: Story = {
 export const ConfirmDark: Story = {
   globals: { theme: "dark" },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "ユーザーを削除" }));
-    await screen.findByRole("dialog", { name: "ユーザーを削除しますか？" });
+    await openAndSettle(canvas, userEvent);
   },
 };
