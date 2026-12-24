@@ -19,7 +19,9 @@ The consuming app does not need Tailwind. Theme tokens are CSS variables (`--ui-
 
 ### Dark mode
 
-Set `data-theme="dark"` on an ancestor (usually `<html>`) to switch to dark; anything else is light. Tokens are overridden per theme, so no extra CSS is needed. The `dark:` variant (`ui:dark:*`) follows the same attribute.
+Set `data-theme="dark"` on `<html>` to switch to dark; without it the UI is light. Put it on `<html>` only: Dialog is portaled to `<body>`, so dark on any other element would leave dialogs and backdrops light. Dark for just a part of the page, and nesting (`data-theme="light"` inside dark), are not supported. Tokens are overridden per theme, so no extra CSS is needed. The `dark:` variant (`ui:dark:*`) follows the same attribute.
+
+Overriding tokens: write light overrides on `:root` and dark overrides on `[data-theme="dark"]` (same `--ui-*` names), both **after** the library CSS and **outside** any `@layer`. `:root` and `[data-theme="dark"]` have equal specificity and the library's dark block is unlayered, so source order decides (a `:root` override would also win in dark unless the dark one comes after it).
 
 Fonts: tokens name Inter / Noto Sans JP (`--ui-font-sans`) but the font files are not shipped; load them in your app.
 
