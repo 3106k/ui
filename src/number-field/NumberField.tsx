@@ -1,0 +1,78 @@
+"use client";
+import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
+import type { JSX, ReactNode } from "react";
+import { controlClass, Field, type FieldProps } from "../field/Field";
+
+export type NumberFieldProps = Pick<
+  FieldProps,
+  "label" | "description" | "error" | "name" | "disabled" | "className"
+> & {
+  value?: number | null;
+  defaultValue?: number;
+  onValueChange?: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  required?: boolean;
+  placeholder?: string;
+  /** 入力欄の右に出す単位 (「回」「GB」など) */
+  unit?: ReactNode;
+  /** 増減ボタンの aria-label */
+  incrementLabel?: string;
+  decrementLabel?: string;
+};
+
+const stepperClass =
+  "ui:flex ui:h-8 ui:w-8 ui:flex-none ui:items-center ui:justify-center ui:border ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary ui:disabled:cursor-not-allowed ui:disabled:opacity-50";
+
+export function NumberField({
+  label,
+  description,
+  error,
+  name,
+  disabled,
+  className,
+  value,
+  defaultValue,
+  onValueChange,
+  min,
+  max,
+  step,
+  required,
+  placeholder,
+  unit,
+  incrementLabel = "増やす",
+  decrementLabel = "減らす",
+}: NumberFieldProps): JSX.Element {
+  return (
+    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
+      <BaseNumberField.Root
+        value={value}
+        defaultValue={defaultValue}
+        onValueChange={onValueChange}
+        min={min}
+        max={max}
+        step={step}
+        required={required}
+      >
+        <BaseNumberField.Group className="ui:flex ui:items-center">
+          <BaseNumberField.Decrement aria-label={decrementLabel} className={`${stepperClass} ui:rounded-l-control`}>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2.5 6h7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </BaseNumberField.Decrement>
+          <BaseNumberField.Input
+            placeholder={placeholder}
+            className={`${controlClass} ui:min-w-0 ui:flex-1 ui:rounded-none ui:border-x-0 ui:text-center ui:tabular-nums`}
+          />
+          <BaseNumberField.Increment aria-label={incrementLabel} className={`${stepperClass} ui:rounded-r-control`}>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2.5 6h7M6 2.5v7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+          </BaseNumberField.Increment>
+          {unit && <span className="ui:ml-2 ui:flex-none ui:text-muted">{unit}</span>}
+        </BaseNumberField.Group>
+      </BaseNumberField.Root>
+    </Field>
+  );
+}

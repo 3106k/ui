@@ -14,6 +14,8 @@ export {
   CardTitle,
   type CardTitleProps,
 } from "./card/Card";
+export { Combobox, type ComboboxOption, type ComboboxProps } from "./combobox/Combobox";
+export { DateField, type DateFieldProps } from "./date-field/DateField";
 export { Dialog, DialogClose, type DialogProps } from "./dialog/Dialog";
 export { Field, type FieldProps } from "./field/Field";
 export { TextField, type TextFieldProps } from "./field/TextField";
@@ -33,6 +35,7 @@ export {
   MenuSeparator,
   type MenuSeparatorProps,
 } from "./menu/Menu";
+export { NumberField, type NumberFieldProps } from "./number-field/NumberField";
 export { PageHeader, type PageHeaderProps } from "./page-header/PageHeader";
 export {
   Pagination,
