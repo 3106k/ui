@@ -42,3 +42,22 @@ Requires React 18.3+ or 19.
 Below `md` (48rem) the sidebar is hidden and `<Header>` shows a hamburger button that opens it as a left drawer (Escape, scrim click, or selecting a `SidebarItem` closes it; focus returns to the button). State is uncontrolled; pass `open` / `onOpenChange` to control it. If you pass something other than `<Header>` as `header`, place `<AppShellMenuButton />` in it, otherwise there is no way to open the sidebar on small screens.
 
 While the drawer is open below `md`, the `sidebar` is rendered twice (the `md` column is only hidden with CSS). Avoid fixed `id`s and children that hold state (e.g. a form being typed into) inside the sidebar.
+
+### Text and locale (`UIProvider`)
+
+Built-in text (accessible names, button names, default messages such as "閉じる" or "該当する候補がありません") is Japanese by default. Wrap the app in `UIProvider` to switch language or override individual strings. Without a provider nothing changes: everything stays Japanese.
+
+```tsx
+import { en, UIProvider, type UIMessages } from "@microgram/ui";
+
+<UIProvider locale="en">…</UIProvider>
+
+// override a few strings on top of the dictionary (partial; grouped per component)
+<UIProvider locale="en" messages={{ toast: { close: "Dismiss" }, combobox: { trigger: "Open {label}" } }}>…</UIProvider>
+```
+
+- `locale`: `"ja"` (default) or `"en"` picks a bundled dictionary (`ja` / `en` are also exported, typed as `UIMessages`). Any other string (e.g. `"de"`, `"en-US"`) uses its language part to pick a dictionary and falls back to `ja`; bring your own strings with `messages`. `locale` is also passed to the `Intl` number formatting of `Progress`, `Meter` and `NumberField` (a component's own `locale` prop wins; without a provider the browser default is kept).
+- `messages`: a partial `UIMessages` laid over the dictionary. Keys are grouped per component (`toast.close`, `numberField.increment`, …). `{label}` in `combobox.trigger` is replaced by the field's label.
+- Priority: component props (`closeLabel`, `label`, `emptyText`, …) > `messages` > the `locale` dictionary > `ja`.
+- Prop naming: read-aloud text and button names are `xxxLabel` (`closeLabel`, `incrementLabel`, `indeterminateLabel`, `toneLabel`, …), visible sentences are `xxxText` (`emptyText`).
+- Not translated: your own content, and the developer-only `console.warn` in `CheckboxGroup`.

@@ -3,6 +3,7 @@ import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { AppShellMenuButton } from "../app-shell/AppShellMenuButton";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 export type HeaderProps = {
   /** 左側。<Breadcrumbs> を渡す */
@@ -13,7 +14,7 @@ export type HeaderProps = {
   menuLabel?: string;
 };
 
-export function Header({ breadcrumbs, children, menuLabel = "メニューを開く" }: HeaderProps): JSX.Element {
+export function Header({ breadcrumbs, children, menuLabel }: HeaderProps): JSX.Element {
   return (
     <header className="ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3 ui:border-b ui:border-border ui:bg-surface ui:px-5 ui:py-2">
       <div className="ui:flex ui:items-center ui:gap-3">
@@ -32,9 +33,10 @@ export type BreadcrumbsProps = {
   children: ReactNode;
 };
 
-export function Breadcrumbs({ label = "パンくず", children }: BreadcrumbsProps): JSX.Element {
+export function Breadcrumbs({ label, children }: BreadcrumbsProps): JSX.Element {
+  const m = useMessages();
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label ?? m.breadcrumbs.label}>
       <ol className="ui:m-0 ui:flex ui:list-none ui:flex-wrap ui:items-center ui:gap-1.5 ui:p-0 ui:text-muted">
         {children}
       </ol>

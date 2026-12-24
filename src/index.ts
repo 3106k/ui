@@ -40,6 +40,8 @@ export {
   Header,
   type HeaderProps,
 } from "./header/Header";
+export { en, ja, type UIMessages, type UIMessagesOverride } from "./i18n/messages";
+export { type UILocale, UIProvider, type UIProviderProps } from "./i18n/UIProvider";
 export {
   Menu,
   MenuItem,
@@ -97,5 +99,5 @@ export {
   TabsTab,
   type TabsTabProps,
 } from "./tabs/Tabs";
-export { type ToastApi, ToastProvider, useToast } from "./toast/Toast";
+export { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from "./toast/Toast";
 export { Tooltip, type TooltipProps } from "./tooltip/Tooltip";

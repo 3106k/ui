@@ -3,6 +3,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, JSX, ReactNode } from "react";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 export type PaginationProps = {
   /** nav ランドマークの名前 */
@@ -12,9 +13,10 @@ export type PaginationProps = {
   children: ReactNode;
 };
 
-export function Pagination({ label = "ページ送り", className, children }: PaginationProps): JSX.Element {
+export function Pagination({ label, className, children }: PaginationProps): JSX.Element {
+  const m = useMessages();
   return (
-    <nav aria-label={label} className={className}>
+    <nav aria-label={label ?? m.pagination.label} className={className}>
       <ul className="ui:m-0 ui:flex ui:list-none ui:flex-wrap ui:items-center ui:gap-1 ui:p-0">{children}</ul>
     </nav>
   );

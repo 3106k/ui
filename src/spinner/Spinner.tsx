@@ -1,6 +1,7 @@
 "use client";
 import type { ComponentProps, JSX } from "react";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 
 export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
   /** 読み上げ用の文言 (画面には出ない) */
@@ -11,7 +12,8 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
  * 読み込み中。role="status" で、label が読み上げられる。
  * role="status" は、中身ごと後から挿入すると読まれないことがある。先に置いた領域の中に出すか、領域の aria-busy と組み合わせる
  */
-export function Spinner({ label = "読み込み中", className, ...props }: SpinnerProps): JSX.Element {
+export function Spinner({ label, className, ...props }: SpinnerProps): JSX.Element {
+  const m = useMessages();
   return (
     <span {...props} role="status" className={cx("ui:inline-flex", className)}>
       <svg
@@ -25,7 +27,7 @@ export function Spinner({ label = "読み込み中", className, ...props }: Spin
         <circle cx="8" cy="8" r="6" className="ui:stroke-border" strokeWidth="2" />
         <path d="M8 2a6 6 0 0 1 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      <span className="ui:sr-only">{label}</span>
+      <span className="ui:sr-only">{label ?? m.spinner.loading}</span>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 import { type JSX, useContext } from "react";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
 import { ShellMenuContext } from "./context";
 
 export type AppShellMenuButtonProps = {
@@ -15,17 +16,15 @@ export type AppShellMenuButtonProps = {
  * Header を使わず独自のヘッダーを AppShell の header に渡すときは、その左端などに置く。
  * AppShell の外では何も描画しない。
  */
-export function AppShellMenuButton({
-  label = "メニューを開く",
-  className,
-}: AppShellMenuButtonProps): JSX.Element | null {
+export function AppShellMenuButton({ label, className }: AppShellMenuButtonProps): JSX.Element | null {
   const menu = useContext(ShellMenuContext);
+  const m = useMessages();
   if (!menu) return null;
   return (
     <button
       ref={menu.triggerRef}
       type="button"
-      aria-label={label}
+      aria-label={label ?? m.appShell.openMenu}
       aria-expanded={menu.open}
       aria-controls={menu.drawerId}
       onClick={() => menu.onOpenChange(!menu.open)}
