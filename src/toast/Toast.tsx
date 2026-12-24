@@ -1,0 +1,95 @@
+"use client";
+import { Toast as BaseToast } from "@base-ui/react/toast";
+import { type JSX, type ReactNode, useMemo } from "react";
+
+export type ToastApi = {
+  success: (title: ReactNode, description?: ReactNode) => void;
+  error: (title: ReactNode, description?: ReactNode) => void;
+};
+
+const icons = {
+  success: (
+    <>
+      <circle cx="7" cy="7" r="6.5" className="ui:fill-success" />
+      <path
+        d="M4 7.2l2 2 4-4.2"
+        fill="none"
+        className="ui:stroke-surface"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
+  error: (
+    <>
+      <circle cx="7" cy="7" r="6.5" className="ui:fill-danger" />
+      <path
+        d="M4.8 4.8l4.4 4.4M9.2 4.8l-4.4 4.4"
+        className="ui:stroke-surface"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+};
+
+function Toasts(): JSX.Element {
+  const { toasts } = BaseToast.useToastManager();
+  return (
+    <BaseToast.Portal>
+      <BaseToast.Viewport
+        aria-label="通知"
+        className="ui:fixed ui:right-4 ui:bottom-4 ui:z-50 ui:flex ui:w-[min(22rem,calc(100vw-2rem))] ui:flex-col ui:gap-2"
+      >
+        {toasts.map((toast) => (
+          <BaseToast.Root
+            key={toast.id}
+            toast={toast}
+            className="ui:flex ui:items-start ui:gap-2.5 ui:rounded-card ui:border ui:border-border ui:bg-surface ui:p-3 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:transition-all ui:data-starting-style:translate-y-2 ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0"
+          >
+            <svg width="16" height="16" viewBox="0 0 14 14" aria-hidden="true" className="ui:mt-0.5 ui:flex-none">
+              {icons[toast.type === "error" ? "error" : "success"]}
+            </svg>
+            <BaseToast.Content className="ui:min-w-0 ui:flex-1">
+              <BaseToast.Title className="ui:font-semibold" />
+              <BaseToast.Description className="ui:mt-0.5 ui:text-muted" />
+            </BaseToast.Content>
+            <BaseToast.Close
+              aria-label="閉じる"
+              className="ui:flex-none ui:rounded-control ui:px-1 ui:text-muted ui:hover:text-foreground ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
+            >
+              ×
+            </BaseToast.Close>
+          </BaseToast.Root>
+        ))}
+      </BaseToast.Viewport>
+    </BaseToast.Portal>
+  );
+}
+
+/** アプリの根に 1 つ置く。トーストの表示領域も持つ */
+export function ToastProvider({ children }: { children: ReactNode }): JSX.Element {
+  return (
+    <BaseToast.Provider>
+      {children}
+      <Toasts />
+    </BaseToast.Provider>
+  );
+}
+
+/** トーストを出す。priority high は表示側が aria-hidden のまま focusable になり axe 違反になるため、エラーも low (polite) にする。エラーは閉じるまで残す (timeout: 0 は Base UI 1.10.0 で自動で消さない。store.mjs: duration > 0 のときだけタイマーを張る) */
+export function useToast(): ToastApi {
+  const { add } = BaseToast.useToastManager();
+  return useMemo(
+    () => ({
+      success: (title, description) => {
+        add({ type: "success", title, description, priority: "low" });
+      },
+      error: (title, description) => {
+        add({ type: "error", title, description, priority: "low", timeout: 0 });
+      },
+    }),
+    [add],
+  );
+}
