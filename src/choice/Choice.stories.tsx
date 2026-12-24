@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { createRef, useState } from "react";
 import { expect } from "storybook/test";
 import { Textarea } from "../field/Textarea";
 import { Checkbox, CheckboxGroup } from "./Checkbox";
@@ -63,7 +64,6 @@ export const CheckboxStates: Story = {
   render: () => (
     <div className="ui:flex ui:flex-col ui:gap-2">
       <Checkbox label="同意する" description="利用規約を確認しました。" />
-      <Checkbox label="すべて選択" indeterminate />
       <Checkbox label="選択済み" defaultChecked />
       <Checkbox label="無効" disabled />
     </div>
@@ -74,7 +74,6 @@ export const CheckboxStates: Story = {
     await expect(c).toHaveFocus();
     await userEvent.keyboard(" ");
     await expect(c).toBeChecked();
-    await expect(canvas.getByRole("checkbox", { name: "すべて選択" })).toHaveAttribute("aria-checked", "mixed");
     await expect(canvas.getByRole("checkbox", { name: "無効" })).toHaveAttribute("aria-disabled", "true");
   },
 };
@@ -91,6 +90,10 @@ export const GroupWithError: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("group", { name: "権限" })).toBeInTheDocument();
     await expect(canvas.getByText("権限を 1 つ以上選んでください")).toBeVisible();
+    for (const box of canvas.getAllByRole("checkbox")) {
+      await expect(box).toHaveAttribute("aria-invalid", "true");
+      await expect(box).toHaveAccessibleDescription(expect.stringContaining("権限を 1 つ以上選んでください"));
+    }
   },
 };
 
@@ -101,6 +104,10 @@ export const RadioWithError: Story = {
   play: async ({ canvas, userEvent }) => {
     const group = canvas.getByRole("radiogroup", { name: "モード" });
     await expect(group).toBeInTheDocument();
+    for (const radio of canvas.getAllByRole("radio")) {
+      await expect(radio).toHaveAttribute("aria-invalid", "true");
+      await expect(radio).toHaveAccessibleDescription(expect.stringContaining("モードを選んでください"));
+    }
     await userEvent.keyboard("{Tab}");
     await userEvent.keyboard("{ArrowDown}");
     await expect(canvas.getByRole("radio", { name: /live/ })).toBeChecked();
@@ -140,4 +147,107 @@ export const TextareaError: Story = {
   },
 };
 
+// 利用側の id / aria-describedby を渡しても、ラベルと補足・エラーの結びつきが消えない。ref は textarea に届く
+export const TextareaPassThrough: Story = {
+  render: () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    return (
+      <>
+        <Textarea
+          ref={ref}
+          id="memo-id"
+          aria-describedby="extra"
+          label="メモ"
+          description="補足文"
+          error="エラー文"
+          onValueChange={(v) => {
+            document.body.dataset.memo = v;
+          }}
+        />
+        <p id="extra">追加の説明</p>
+        <button type="button" onClick={() => ref.current?.focus()}>
+          focus
+        </button>
+      </>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const t = canvas.getByRole("textbox", { name: "メモ" });
+    await expect(t).toHaveAttribute("aria-invalid", "true");
+    await expect(t).toHaveAccessibleDescription(expect.stringContaining("エラー文"));
+    await expect(t).toHaveAccessibleDescription(expect.stringContaining("補足文"));
+    await userEvent.type(t, "x");
+    await expect(document.body.dataset.memo).toBe("x");
+    await userEvent.click(canvas.getByRole("button", { name: "focus" }));
+    await expect(t).toHaveFocus();
+  },
+};
+
 export const TextareaErrorDark: Story = { ...TextareaError, globals: { theme: "dark" } };
+
+// 「すべて選択」はグループの外に置き、利用側で制御する (一部選択で mixed、クリックで全選択/全解除)
+export const SelectAll: Story = {
+  render: () => {
+    const all = ["read", "write", "admin"];
+    const [value, setValue] = useState<string[]>(["read"]);
+    return (
+      <div className="ui:flex ui:flex-col ui:gap-2">
+        <Checkbox
+          label="すべて選択"
+          checked={value.length === all.length}
+          indeterminate={value.length > 0 && value.length < all.length}
+          onCheckedChange={(c) => setValue(c ? all : [])}
+        />
+        <CheckboxGroup label="権限" value={value} onValueChange={setValue}>
+          <Checkbox value="read" label="読み取り" />
+          <Checkbox value="write" label="書き込み" />
+          <Checkbox value="admin" label="管理" />
+        </CheckboxGroup>
+      </div>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const parent = canvas.getByRole("checkbox", { name: "すべて選択" });
+    await expect(parent).toHaveAttribute("aria-checked", "mixed");
+    await userEvent.click(parent);
+    await expect(parent).toBeChecked();
+    for (const c of canvas.getAllByRole("checkbox", { name: /読み取り|書き込み|管理/ })) await expect(c).toBeChecked();
+    await userEvent.click(parent);
+    await expect(parent).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "書き込み" }));
+    await expect(parent).toHaveAttribute("aria-checked", "mixed");
+  },
+};
+
+export const SelectAllDark: Story = { ...SelectAll, globals: { theme: "dark" } };
+
+export const SingleErrors: Story = {
+  render: () => (
+    <>
+      <Checkbox label="同意する" error="同意が必要です" />
+      <Switch label="有効にする" error="有効にできません" />
+    </>
+  ),
+  play: async ({ canvas }) => {
+    const c = canvas.getByRole("checkbox", { name: "同意する" });
+    await expect(c).toHaveAttribute("aria-invalid", "true");
+    await expect(c).toHaveAccessibleDescription("同意が必要です");
+    await expect(canvas.getByRole("switch", { name: "有効にする" })).toHaveAccessibleDescription("有効にできません");
+  },
+};
+
+export const SingleErrorsDark: Story = { ...SingleErrors, globals: { theme: "dark" } };
+
+// 無効な見出しは薄くする (WCAG の無効な部品の例外)。axe は div の見出しの薄さを拾うので、この story だけ a11y を切る
+export const GroupDisabled: Story = {
+  parameters: { a11y: { test: "off" } },
+  render: () => (
+    <CheckboxGroup label="権限" disabled>
+      <Checkbox value="read" label="読み取り" />
+    </CheckboxGroup>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("checkbox", { name: "読み取り" })).toHaveAttribute("aria-disabled", "true");
+    await expect(canvas.getByText("権限")).toHaveAttribute("data-disabled");
+  },
+};

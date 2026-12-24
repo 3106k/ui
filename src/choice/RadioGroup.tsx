@@ -20,8 +20,9 @@ export type RadioGroupProps = Pick<
   FieldProps,
   "label" | "description" | "error" | "name" | "disabled" | "className"
 > & {
-  /** 縦に並べる */
+  /** 縦に並べる。グループの補足文・エラー文は、Base UI の Field の仕様で各項目の説明にも重ねて読まれる */
   options: readonly RadioOption[];
+  required?: boolean;
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
@@ -34,6 +35,7 @@ export function RadioGroup({
   name,
   disabled,
   className,
+  required,
   options,
   value,
   defaultValue,
@@ -47,8 +49,10 @@ export function RadioGroup({
       className={cx("ui:flex ui:flex-col ui:gap-1 ui:font-sans ui:text-body ui:text-foreground", className)}
     >
       <Fieldset.Root
+        disabled={disabled}
         render={
           <BaseRadioGroup
+            required={required}
             value={value}
             defaultValue={defaultValue}
             onValueChange={(v) => onValueChange?.(v as string)}
