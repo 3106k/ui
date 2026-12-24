@@ -1,30 +1,84 @@
 "use client";
-import type { JSX, ReactNode } from "react";
+import { Dialog } from "@base-ui/react/dialog";
+import { type JSX, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { DrawerCloseContext, ShellMenuContext } from "./context";
 
 export type AppShellProps = {
-  /** 左のサイドバー。<Sidebar> を渡す */
+  /** 左のサイドバー。<Sidebar> を渡す。md 未満ではドロワーになる */
   sidebar: ReactNode;
-  /** 上部のヘッダー。<Header> を渡す */
+  /** 上部のヘッダー。<Header> を渡す。md 未満ではハンバーガーボタンが出る */
   header: ReactNode;
   /** 本文。<main> の中に置かれ、ここだけスクロールする */
   children: ReactNode;
+  /** md 未満でのドロワーの開閉。省略すると AppShell が持つ (非制御) */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** ドロワー (dialog) の名前 */
+  drawerLabel?: string;
 };
 
+// md (48rem) 以上は固定のサイドバー、未満は隠して Header のボタンで開くドロワー (Base UI の Dialog: フォーカストラップ・Escape・外側クリックで閉じる)。
+// ponytail: 開いている間だけサイドバーが 2 つ描画される (md 以上の列は CSS で隠れるだけ)。サイドバー内の状態を持つ要素は別物になる。
+const WIDE = "(min-width: 48rem)";
+
 // サイドバーとヘッダーは固定し、本文だけスクロールさせる。viewport に fixed で貼り付けるので、利用側の body の margin に左右されない。
-// ponytail: 狭い画面でのサイドバーの折りたたみは未対応 (幅は常に 16rem)。
-export function AppShell({ sidebar, header, children }: AppShellProps): JSX.Element {
+export function AppShell({
+  sidebar,
+  header,
+  children,
+  open: openProp,
+  onOpenChange,
+  drawerLabel = "メニュー",
+}: AppShellProps): JSX.Element {
+  const [inner, setInner] = useState(false);
+  const open = openProp ?? inner;
+  const setOpen = useCallback(
+    (next: boolean) => {
+      if (openProp === undefined) setInner(next);
+      onOpenChange?.(next);
+    },
+    [openProp, onOpenChange],
+  );
+  const drawerId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), [setOpen]);
+
+  // 開いたまま広い幅になったらドロワーを閉じる (ボタンが消え、閉じる手段がなくなるため)
+  useEffect(() => {
+    if (!open) return;
+    const mq = window.matchMedia(WIDE);
+    const onChange = (e: MediaQueryListEvent) => e.matches && close();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [open, close]);
+
   return (
-    <div className="ui:fixed ui:inset-0 ui:grid ui:grid-cols-[16rem_minmax(0,1fr)] ui:grid-rows-[auto_minmax(0,1fr)] ui:bg-background ui:font-sans ui:text-body ui:text-foreground">
-      <div className="ui:row-span-2 ui:min-h-0">{sidebar}</div>
-      {header}
-      <main
-        // スクロール領域はキーボードで操作できる必要がある (axe: scrollable-region-focusable)。中にフォーカス可能な要素がない場合も効く
-        // biome-ignore lint/a11y/noNoninteractiveTabindex: 上記の理由
-        tabIndex={0}
-        className="ui:min-h-0 ui:overflow-y-auto ui:p-5 ui:focus-visible:outline-2 ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-primary"
-      >
-        {children}
-      </main>
-    </div>
+    <ShellMenuContext value={{ open, onOpenChange: setOpen, drawerId, triggerRef }}>
+      <div className="ui:fixed ui:inset-0 ui:grid ui:grid-cols-[minmax(0,1fr)] ui:grid-rows-[auto_minmax(0,1fr)] ui:bg-background ui:font-sans ui:text-body ui:text-foreground ui:md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div className="ui:row-span-2 ui:hidden ui:min-h-0 ui:md:block">{sidebar}</div>
+        {header}
+        <main
+          // スクロール領域はキーボードで操作できる必要がある (axe: scrollable-region-focusable)。中にフォーカス可能な要素がない場合も効く
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: 上記の理由
+          tabIndex={0}
+          className="ui:min-h-0 ui:overflow-y-auto ui:p-5 ui:focus-visible:outline-2 ui:focus-visible:-outline-offset-2 ui:focus-visible:outline-primary"
+        >
+          {children}
+        </main>
+      </div>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="ui:fixed ui:inset-0 ui:bg-scrim ui:transition-opacity ui:motion-reduce:transition-none ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0 ui:md:hidden" />
+          <Dialog.Popup
+            id={drawerId}
+            aria-label={drawerLabel}
+            finalFocus={triggerRef}
+            className="ui:fixed ui:inset-y-0 ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:transition-transform ui:motion-reduce:transition-none ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden"
+          >
+            <DrawerCloseContext value={close}>{sidebar}</DrawerCloseContext>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </ShellMenuContext>
   );
 }

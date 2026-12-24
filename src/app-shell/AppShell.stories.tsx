@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { type ComponentProps, forwardRef } from "react";
-import { expect, within } from "storybook/test";
+import { type ComponentProps, forwardRef, useState } from "react";
+import { expect, screen, waitFor, within } from "storybook/test";
 import { Button } from "../button/Button";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
 import { PageHeader } from "../page-header/PageHeader";
 import { Sidebar, SidebarGroup, SidebarItem } from "../sidebar/Sidebar";
-import { AppShell } from "./AppShell";
+import { AppShell, type AppShellProps } from "./AppShell";
 
 // 画面の骨組みの確認用。実際の利用側は render に TanStack Router の <Link> などを渡す
 const meta: Meta<typeof AppShell> = {
@@ -22,9 +22,13 @@ const keys = [
   ["CI 用", "mk_test_09aa…", "test", "2025-12-02", "2026-12-20"],
 ];
 
-function ApiKeysScreen() {
+function ApiKeysScreen({
+  onLogsClick,
+  ...props
+}: Pick<AppShellProps, "open" | "onOpenChange"> & { onLogsClick?: ComponentProps<"a">["onClick"] }) {
   return (
     <AppShell
+      {...props}
       sidebar={
         <Sidebar brand="microgram" footer="組織: 開発チーム">
           <SidebarGroup>
@@ -37,7 +41,9 @@ function ApiKeysScreen() {
               API キー
             </SidebarItem>
             <SidebarItem href="#keys">Webhook</SidebarItem>
-            <SidebarItem href="#keys">ログ</SidebarItem>
+            <SidebarItem href="#keys" onClick={onLogsClick}>
+              ログ
+            </SidebarItem>
           </SidebarGroup>
         </Sidebar>
       }
@@ -63,7 +69,13 @@ function ApiKeysScreen() {
           description="サーバーから microgram API を呼ぶためのキーです。live キーの利用は請求の対象になります。"
           actions={<Button>＋ API キーを作成</Button>}
         />
-        <div className="ui:overflow-x-auto ui:rounded-card ui:border ui:border-border ui:bg-surface">
+        {/* 狭い幅では横スクロールになるので、キーボードで届く region にする (axe: scrollable-region-focusable) */}
+        <section
+          aria-label="API キー一覧"
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: 上記の理由
+          tabIndex={0}
+          className="ui:overflow-x-auto ui:rounded-card ui:border ui:border-border ui:bg-surface"
+        >
           <table className="ui:w-full ui:border-collapse">
             <thead>
               <tr className="ui:bg-surface-muted ui:text-left ui:text-caption ui:text-muted">
@@ -89,7 +101,7 @@ function ApiKeysScreen() {
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
     </AppShell>
   );
@@ -110,6 +122,8 @@ export const ApiKeys: Story = {
     await expect(crumbs.getByText("API キー")).toHaveAttribute("aria-current", "page");
     await expect(crumbs.queryByRole("link", { name: "API キー" })).toBeNull();
     await expect(canvas.getByRole("heading", { level: 1, name: "API キー" })).toBeInTheDocument();
+    // 広い幅ではハンバーガーボタンは出ない
+    await expect(canvas.queryByRole("button", { name: "メニューを開く" })).toBeNull();
   },
 };
 
@@ -236,4 +250,134 @@ export const IgnoresBodyMargin: Story = {
 export const ApiKeysDark: Story = {
   globals: { theme: "dark" },
   render: () => <ApiKeysScreen />,
+};
+
+// ---- 狭い幅 (md 未満): サイドバーはドロワー。viewport を 320px にして検査する ----
+const mobile = { viewport: { value: "mobile1", isRotated: false } };
+type Ctx = Parameters<NonNullable<Story["play"]>>[0];
+
+// 開いて、開くトランジションが終わる (data-starting-style が外れ、スライドが完了して opacity 1) まで待つ。a11y 検査は play の後に走る。
+async function openDrawer({ canvas, userEvent }: Pick<Ctx, "canvas" | "userEvent">) {
+  const button = canvas.getByRole("button", { name: "メニューを開く" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(button);
+  const drawer = await screen.findByRole("dialog", { name: "メニュー" });
+  await waitFor(() => {
+    expect(drawer).not.toHaveAttribute("data-starting-style");
+    expect(drawer.getBoundingClientRect().left).toBe(0);
+  });
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(button).toHaveAttribute("aria-controls", drawer.id);
+  return { button, drawer };
+}
+
+// 閉じた状態: ボタンだけ出て、サイドバーは (a11y ツリーにも) 出ない
+export const MobileClosed: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas }) => {
+    const button = canvas.getByRole("button", { name: "メニューを開く" });
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.queryByRole("navigation", { name: "メイン" })).toBeNull();
+    await expect(screen.queryByRole("dialog")).toBeNull();
+  },
+};
+
+// 開いたまま終える (a11y 検査がドロワーに当たる)。フォーカスはドロワー内に入り、外は操作できない
+export const MobileOpen: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas, userEvent }) => {
+    const { drawer } = await openDrawer({ canvas, userEvent });
+    await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement));
+    await expect(within(drawer).getByRole("navigation", { name: "メイン" })).toBeVisible();
+    // Tab を繰り返してもドロワーの外には出ない
+    for (let i = 0; i < 8; i++) {
+      await userEvent.tab();
+      await expect(drawer).toContainElement(document.activeElement as HTMLElement);
+    }
+  },
+};
+
+export const MobileOpenDark: Story = {
+  globals: { ...mobile, theme: "dark" },
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas, userEvent }) => {
+    await openDrawer({ canvas, userEvent });
+  },
+};
+
+// Escape で閉じ、フォーカスがボタンに戻る
+export const MobileEscape: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas, userEvent }) => {
+    const { button } = await openDrawer({ canvas, userEvent });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+    await expect(button).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+// scrim (ドロワーの右の暗い所) のクリックで閉じる
+export const MobileScrim: Story = {
+  globals: mobile,
+  render: () => <ApiKeysScreen />,
+  play: async ({ canvas, userEvent }) => {
+    const { button, drawer } = await openDrawer({ canvas, userEvent });
+    const scrim = document.elementFromPoint(drawer.getBoundingClientRect().right + 20, 300) as HTMLElement;
+    await expect(drawer).not.toContainElement(scrim);
+    await userEvent.click(scrim);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+// 項目の選択 (リンク遷移) で閉じる。利用側の onClick も呼ばれる (テストページが遷移しないよう preventDefault する)
+export const MobileSelectItem: Story = {
+  globals: mobile,
+  render: () => (
+    <ApiKeysScreen
+      onLogsClick={(e) => {
+        e.preventDefault();
+        document.body.dataset.logsClicked = "";
+      }}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const { button, drawer } = await openDrawer({ canvas, userEvent });
+    await userEvent.click(within(drawer).getByRole("link", { name: "ログ" }));
+    await expect(document.body).toHaveAttribute("data-logs-clicked");
+    delete document.body.dataset.logsClicked;
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+  },
+};
+
+function ControlledScreen() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <ApiKeysScreen open={open} onOpenChange={setOpen} />
+      <output className="ui:fixed ui:right-2 ui:bottom-2">{open ? "開いている" : "閉じている"}</output>
+    </>
+  );
+}
+
+// open / onOpenChange で外から制御できる
+export const MobileControlled: Story = {
+  globals: mobile,
+  render: () => <ControlledScreen />,
+  play: async ({ canvas, userEvent }) => {
+    await screen.findByRole("dialog", { name: "メニュー" });
+    // 開いている間、外側は aria-hidden になる
+    await expect(canvas.getByRole("button", { name: "メニューを開く", hidden: true })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByText("閉じている")).toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  },
 };

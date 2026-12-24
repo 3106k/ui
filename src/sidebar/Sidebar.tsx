@@ -1,6 +1,7 @@
 "use client";
 import { useRender } from "@base-ui/react/use-render";
-import { type ComponentProps, type JSX, type ReactNode, useId } from "react";
+import { type ComponentProps, type JSX, type ReactNode, use, useId } from "react";
+import { DrawerCloseContext } from "../app-shell/context";
 import { cx } from "../cx";
 
 export type SidebarProps = {
@@ -60,12 +61,18 @@ export type SidebarItemProps = ComponentProps<"a"> & {
   render?: useRender.ComponentProps<"a">["render"];
 };
 
-export function SidebarItem({ current, render, className, ...props }: SidebarItemProps): JSX.Element {
+export function SidebarItem({ current, render, className, onClick, ...props }: SidebarItemProps): JSX.Element {
+  // ドロワーの中なら、選択 (リンク遷移) で閉じる
+  const closeDrawer = use(DrawerCloseContext);
   const link = useRender({
     defaultTagName: "a",
     render,
     props: {
       ...props,
+      onClick: (e: React.MouseEvent<HTMLAnchorElement>) => {
+        onClick?.(e);
+        closeDrawer?.();
+      },
       ...(current && { "aria-current": "page" }),
       className: cx(
         "ui:flex ui:h-8 ui:items-center ui:rounded-control ui:px-3 ui:text-foreground ui:no-underline ui:hover:bg-surface-muted",
