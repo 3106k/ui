@@ -5,9 +5,13 @@ import { cx } from "../cx";
 
 export type AlertTone = Exclude<BadgeTone, "neutral">;
 
+const toneLabels: Record<AlertTone, string> = { info: "情報", success: "成功", warning: "注意", danger: "エラー" };
+
 export type AlertProps = Omit<ComponentProps<"div">, "title"> & {
   /** 状態。Badge と同じ形のアイコンと地の色で伝える (既定 info) */
   tone?: AlertTone;
+  /** 読み上げ用の状態名 (画面には出ない)。既定は tone に応じた「情報 / 成功 / 注意 / エラー」 */
+  toneLabel?: string;
   /** 見出し */
   title?: ReactNode;
   /** 右 (狭いと下) に置く操作。ボタンやリンク */
@@ -22,7 +26,15 @@ export type AlertProps = Omit<ComponentProps<"div">, "title"> & {
  * - 表示後に更新される進捗・結果は `role="status"` (読み上げを邪魔しない)
  * - それ以外 (常設のお知らせ・注意書き) は無し
  */
-export function Alert({ tone = "info", title, action, className, children, ...props }: AlertProps): JSX.Element {
+export function Alert({
+  tone = "info",
+  toneLabel = toneLabels[tone],
+  title,
+  action,
+  className,
+  children,
+  ...props
+}: AlertProps): JSX.Element {
   const t = tones[tone];
   return (
     <div
@@ -38,10 +50,15 @@ export function Alert({ tone = "info", title, action, className, children, ...pr
         {t.icon}
       </svg>
       <div className="ui:min-w-0 ui:flex-1 ui:basis-60">
-        {title && <p className="ui:m-0 ui:font-semibold">{title}</p>}
-        {children && <div className={cx("ui:m-0", title ? "ui:mt-1" : false)}>{children}</div>}
+        <span className="ui:sr-only">{toneLabel}: </span>
+        {title != null && title !== false && <p className="ui:m-0 ui:font-semibold">{title}</p>}
+        {children != null && children !== false && (
+          <div className={cx("ui:m-0", title != null && title !== false && "ui:mt-1")}>{children}</div>
+        )}
       </div>
-      {action && <div className="ui:flex ui:flex-none ui:items-center ui:gap-2">{action}</div>}
+      {action != null && action !== false && (
+        <div className="ui:flex ui:flex-none ui:items-center ui:gap-2">{action}</div>
+      )}
     </div>
   );
 }

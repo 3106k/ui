@@ -7,7 +7,10 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
   label?: string;
 };
 
-/** 読み込み中。role="status" で、label が読み上げられる */
+/**
+ * 読み込み中。role="status" で、label が読み上げられる。
+ * role="status" は、中身ごと後から挿入すると読まれないことがある。先に置いた領域の中に出すか、領域の aria-busy と組み合わせる
+ */
 export function Spinner({ label = "読み込み中", className, ...props }: SpinnerProps): JSX.Element {
   return (
     <span {...props} role="status" className={cx("ui:inline-flex", className)}>

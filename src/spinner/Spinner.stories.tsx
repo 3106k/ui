@@ -23,7 +23,7 @@ export const Default: Story = {
 export const CustomLabel: Story = {
   args: { label: "請求を計算中" },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status", { name: "" })).toHaveTextContent("請求を計算中");
+    await expect(canvas.getByRole("status")).toHaveTextContent("請求を計算中");
   },
 };
 

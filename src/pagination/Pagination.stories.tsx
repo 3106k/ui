@@ -44,9 +44,28 @@ export const Buttons: Story = {
     await expect(canvas.getByRole("button", { name: "3 ページ" })).toHaveAttribute("aria-current", "page");
     await expect(canvas.getByRole("button", { name: "2 ページ" })).not.toHaveAttribute("aria-current");
     await userEvent.click(canvas.getByRole("button", { name: "5 ページ" }));
-    // 末尾の「次へ」は押せない
-    await expect(canvas.queryByRole("button", { name: "次へ" })).toBeNull();
-    await expect(canvas.getByText("次へ")).toHaveAttribute("aria-disabled", "true");
+    // 末尾の「次へ」は押せない (要素は button のまま、クリックしても進まない)
+    const next = canvas.getByRole("button", { name: "次へ" });
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(next);
+    await expect(canvas.getByRole("button", { name: "5 ページ" })).toHaveAttribute("aria-current", "page");
+    await expect(canvas.getByText(/41–50 件/)).toBeInTheDocument();
+  },
+};
+
+// キーボードで最後のページまで進んでも、フォーカスは「次へ」に残る
+export const KeyboardToLast: Story = {
+  render: () => <Controlled start={4} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "4 ページ" }));
+    await userEvent.tab(); // 5 ページ
+    await userEvent.tab(); // 次へ
+    await expect(canvas.getByRole("button", { name: "次へ" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByRole("button", { name: "5 ページ" })).toHaveAttribute("aria-current", "page");
+    const next = canvas.getByRole("button", { name: "次へ" });
+    await expect(next).toHaveAttribute("aria-disabled", "true");
+    await expect(next).toHaveFocus();
   },
 };
 
@@ -54,7 +73,9 @@ export const Buttons: Story = {
 export const Links: Story = {
   render: () => (
     <Pagination label="API キーのページ送り">
-      <PaginationItem disabled>前へ</PaginationItem>
+      <PaginationItem disabled href="#/keys?page=0" onClick={() => {}}>
+        前へ
+      </PaginationItem>
       {pages.map((p) => (
         <PaginationItem
           key={p}
@@ -74,7 +95,10 @@ export const Links: Story = {
     await expect(second).toHaveAttribute("data-router-link");
     await expect(second).toHaveAttribute("href", "#/keys?page=2");
     await expect(canvas.getByRole("link", { name: "1 ページ" })).toHaveAttribute("aria-current", "page");
-    await expect(canvas.queryByRole("link", { name: "前へ" })).toBeNull();
+    // 押せない「前へ」も a のまま。href は付かない
+    const prev = canvas.getByRole("link", { name: "前へ" });
+    await expect(prev).toHaveAttribute("aria-disabled", "true");
+    await expect(prev).not.toHaveAttribute("href");
   },
 };
 
