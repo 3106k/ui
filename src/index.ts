@@ -14,8 +14,12 @@ export {
   CardTitle,
   type CardTitleProps,
 } from "./card/Card";
+export { Checkbox, CheckboxGroup, type CheckboxGroupProps, type CheckboxProps } from "./choice/Checkbox";
+export { RadioGroup, type RadioGroupProps, type RadioOption } from "./choice/RadioGroup";
+export { Switch, type SwitchProps } from "./choice/Switch";
 export { Dialog, DialogClose, type DialogProps } from "./dialog/Dialog";
 export { Field, type FieldProps } from "./field/Field";
+export { Textarea, type TextareaProps } from "./field/Textarea";
 export { TextField, type TextFieldProps } from "./field/TextField";
 export {
   Breadcrumbs,
