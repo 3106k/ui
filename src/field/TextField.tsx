@@ -1,11 +1,10 @@
 "use client";
 import { Input } from "@base-ui/react/input";
 import type { ComponentProps, JSX } from "react";
-import { cx } from "../cx";
 import { controlClass, Field, type FieldProps } from "./Field";
 
-export type TextFieldProps = Omit<ComponentProps<typeof Input>, "children"> &
-  Pick<FieldProps, "label" | "description" | "error">;
+export type TextFieldProps = Omit<ComponentProps<typeof Input>, "children" | "className"> &
+  Pick<FieldProps, "label" | "description" | "error" | "className">;
 
 export function TextField({
   label,
@@ -17,8 +16,8 @@ export function TextField({
   ...props
 }: TextFieldProps): JSX.Element {
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled}>
-      <Input {...props} className={cx(controlClass, typeof className === "string" && className)} />
+    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
+      <Input {...props} className={controlClass} />
     </Field>
   );
 }

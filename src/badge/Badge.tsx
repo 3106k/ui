@@ -23,10 +23,16 @@ const tones: Record<BadgeTone, { bg: string; icon: ReactNode }> = {
   },
   warning: {
     bg: "ui:bg-warning-subtle",
-    // amber は塗りのアイコンと地だけ。記号は地色に関わらず暗い固定色 (amber の上でコントラストを保つ)
+    // amber は塗りのアイコンと地だけ。amber は淡い地に 1.85:1 しかないので、暗い固定色の縁取りで形を見分けさせる (縁取り/地 15.4:1)。記号も同じ暗い固定色
     icon: (
       <>
-        <path d="M7 1.2 13.2 12.5H.8z" className="ui:fill-warning" />
+        <path
+          d="M7 1.2 13.2 12.5H.8z"
+          className="ui:fill-warning"
+          stroke="#14181f"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
         <path d="M7 5.2v3.4M7 10.3v.2" stroke="#14181f" strokeWidth="1.6" strokeLinecap="round" />
       </>
     ),

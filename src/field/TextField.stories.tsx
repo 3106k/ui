@@ -29,6 +29,16 @@ export const WithError: Story = {
   },
 };
 
+// className は入力欄ではなく外側の Field (枠) に付く
+export const ClassNameOnFrame: Story = {
+  args: { className: "outer-frame" },
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText("キーワード");
+    await expect(input.closest(".outer-frame")).not.toBeNull();
+    await expect(input).not.toHaveClass("outer-frame");
+  },
+};
+
 export const Disabled: Story = { args: { disabled: true } };
 
 export const ErrorDark: Story = {

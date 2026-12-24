@@ -27,6 +27,47 @@ export const Default: Story = {
   },
 };
 
+export const Keyboard: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "モード" });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(trigger).toHaveFocus());
+    // Enter でも開き、Escape で選ばずに閉じてフォーカスが戻る
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    await expect(args.onValueChange).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+// 開いた状態のまま終える (a11y 検査が開いたポップアップに当たる)
+export const Open: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: "モード" }));
+    const popup = await screen.findByRole("listbox");
+    await waitFor(() => expect(getComputedStyle(popup).opacity).toBe("1"));
+  },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ args, canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "モード" });
+    await userEvent.click(trigger);
+    await expect(screen.queryByRole("listbox")).toBeNull();
+    await expect(args.onValueChange).not.toHaveBeenCalled();
+  },
+};
+
 export const Placeholder: Story = { args: { defaultValue: null, placeholder: "選択してください" } };
 
 export const WithError: Story = {
