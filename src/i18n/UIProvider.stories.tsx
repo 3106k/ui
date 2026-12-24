@@ -8,6 +8,7 @@ import { Combobox } from "../combobox/Combobox";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
 import { NumberField } from "../number-field/NumberField";
 import { Pagination, PaginationItem } from "../pagination/Pagination";
+import { Popover } from "../popover/Popover";
 import { Meter, Progress } from "../progress/Progress";
 import { Sidebar, SidebarGroup, SidebarItem } from "../sidebar/Sidebar";
 import { Spinner } from "../spinner/Spinner";
@@ -209,11 +210,155 @@ export const OverrideOnJapanese: Story = {
   },
 };
 
-// 部品の props が最優先
+// 部品の props が最優先 (Provider の messages / locale より)
+function PropsWin() {
+  const toast = useToast();
+  return (
+    <div className="ui:flex ui:max-w-md ui:flex-col ui:gap-4">
+      <Button onClick={() => toast.success("Saved")}>toast</Button>
+      <Spinner label="Prop" />
+      <Progress label="Export" value={null} indeterminateLabel="Prop wait" />
+      <NumberField label="Seats" defaultValue={1234.5} roleDescriptionLabel="Prop number" locale="de" />
+    </div>
+  );
+}
 export const PropWins: Story = {
-  render: () => <Screen locale="en" messages={{ spinner: { loading: "Provider" } }} spinnerLabel="Prop" />,
-  play: async ({ canvas }) => {
+  render: () => (
+    <UIProvider
+      locale="en"
+      messages={{
+        spinner: { loading: "Provider" },
+        progress: { indeterminate: "Provider" },
+        numberField: { roleDescription: "Provider" },
+        toast: { viewport: "Provider", close: "Provider" },
+      }}
+    >
+      <ToastProvider viewportLabel="Prop viewport" closeLabel="Prop close">
+        <PropsWin />
+      </ToastProvider>
+    </UIProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
     await expect(canvas.getByRole("status")).toHaveTextContent("Prop");
+    await expect(canvas.getByRole("progressbar", { name: "Export" })).toHaveAttribute("aria-valuetext", "Prop wait");
+    const input = canvas.getByRole("textbox", { name: "Seats" });
+    await expect(input).toHaveAttribute("aria-roledescription", "Prop number");
+    // 部品の locale (de) が Provider の locale (en) より優先
+    await expect(input).toHaveValue("1.234,5");
+    await userEvent.click(canvas.getByRole("button", { name: "toast" }));
+    await settleToast();
+    await expect(screen.getByRole("region", { name: "Prop viewport" })).toBeInTheDocument();
+    await expect(screen.getByLabelText("Prop close")).toBeInTheDocument();
+  },
+};
+
+// "en-US" は言語部分で en の辞書が選ばれる (大文字小文字・区切りの違いも)
+export const RegionalLocale: Story = {
+  render: () => (
+    <UIProvider locale="EN_us">
+      <Pagination>
+        <PaginationItem current>1</PaginationItem>
+      </Pagination>
+    </UIProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
+  },
+};
+
+// 不正な locale でも落ちない (Intl には渡さず、辞書は ja)
+export const InvalidLocale: Story = {
+  render: () => (
+    <div className="ui:flex ui:max-w-sm ui:flex-col ui:gap-4">
+      {["", "not a locale!"].map((locale) => (
+        <UIProvider key={locale} locale={locale}>
+          <NumberField label={`Amount ${locale.length}`} defaultValue={1234.5} />
+          <Progress label={`Rows ${locale.length}`} value={null} />
+        </UIProvider>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("textbox", { name: "Amount 0" })).toBeInTheDocument();
+    await expect(canvas.getAllByRole("button", { name: "減らす" })).toHaveLength(2);
+    await expect(canvas.getByRole("progressbar", { name: "Rows 0" })).toHaveAttribute("aria-valuetext", "処理中");
+  },
+};
+
+// messages の undefined は無視され、辞書の値が残る
+export const UndefinedKeepsDictionary: Story = {
+  render: () => (
+    <UIProvider locale="en" messages={{ spinner: { loading: undefined }, popover: { close: undefined } }}>
+      <Spinner />
+    </UIProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("status")).toHaveTextContent("Loading");
+  },
+};
+
+// 入れ子: locale を省くと親を引き継ぎ、messages は親の解決済みの上に重なる。locale を指定すると辞書に戻る
+export const Nested: Story = {
+  render: () => (
+    <UIProvider locale="en" messages={{ spinner: { loading: "Wait" } }}>
+      <UIProvider messages={{ pagination: { label: "Pages" } }}>
+        <div className="ui:flex ui:max-w-sm ui:flex-col ui:gap-4">
+          <Spinner />
+          <Pagination>
+            <PaginationItem current>1</PaginationItem>
+          </Pagination>
+          <NumberField label="Seats" defaultValue={1} />
+        </div>
+      </UIProvider>
+      <UIProvider locale="ja">
+        <Spinner />
+      </UIProvider>
+    </UIProvider>
+  ),
+  play: async ({ canvas }) => {
+    const [first, second] = canvas.getAllByRole("status");
+    await expect(first).toHaveTextContent("Wait");
+    await expect(canvas.getByRole("navigation", { name: "Pages" })).toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "Increase" })).toBeInTheDocument();
+    await expect(second).toHaveTextContent("読み込み中");
+  },
+};
+
+// locale を指定しない Provider は Intl に locale を渡さない (数値整形はブラウザの既定のまま)。文言だけ差し替える
+export const MessagesOnlyKeepsBrowserNumberFormat: Story = {
+  render: () => (
+    <UIProvider messages={{ numberField: { increment: "Plus" } }}>
+      <NumberField label="Seats" defaultValue={1234.5} />
+    </UIProvider>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "Plus" })).toBeInTheDocument();
+    const expected = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(1234.5);
+    await expect(canvas.getByRole("textbox", { name: "Seats" })).toHaveValue(expected);
+  },
+};
+
+// Popover の close と、label が文字列でない Combobox の開くボタン (en)
+export const EnglishPopoverAndUnlabeledCombobox: Story = {
+  render: () => (
+    <UIProvider locale="en">
+      <div className="ui:flex ui:max-w-sm ui:flex-col ui:gap-4">
+        <Popover trigger={<Button variant="secondary">Details</Button>} title="Server">
+          body
+        </Popover>
+        <Combobox label={<span>Region</span>} options={options} />
+      </div>
+    </UIProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByRole("button", { name: "Show options" })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Details" }));
+    const dialog = await screen.findByRole("dialog", { name: "Server" });
+    await waitFor(() => {
+      expect(dialog).not.toHaveAttribute("data-starting-style");
+      expect(getComputedStyle(dialog).opacity).toBe("1");
+    });
+    await expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   },
 };
 

@@ -56,7 +56,7 @@ export function Combobox({
           <BaseCombobox.Trigger
             aria-label={
               triggerLabel ??
-              (typeof label === "string" ? m.trigger.replace("{label}", () => label) : m.triggerUnlabeled)
+              (typeof label === "string" ? m.trigger.replaceAll("{label}", () => label) : m.triggerUnlabeled)
             }
             aria-labelledby={undefined}
             className="ui:absolute ui:inset-y-0 ui:right-0 ui:flex ui:w-8 ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:bg-transparent ui:text-muted ui:focus-visible:outline-2 ui:focus-visible:outline-primary"

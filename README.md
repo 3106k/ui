@@ -56,8 +56,11 @@ import { en, UIProvider, type UIMessages } from "@microgram/ui";
 <UIProvider locale="en" messages={{ toast: { close: "Dismiss" }, combobox: { trigger: "Open {label}" } }}>…</UIProvider>
 ```
 
-- `locale`: `"ja"` (default) or `"en"` picks a bundled dictionary (`ja` / `en` are also exported, typed as `UIMessages`). Any other string (e.g. `"de"`, `"en-US"`) uses its language part to pick a dictionary and falls back to `ja`; bring your own strings with `messages`. `locale` is also passed to the `Intl` number formatting of `Progress`, `Meter` and `NumberField` (a component's own `locale` prop wins; without a provider the browser default is kept).
-- `messages`: a partial `UIMessages` laid over the dictionary. Keys are grouped per component (`toast.close`, `numberField.increment`, …). `{label}` in `combobox.trigger` is replaced by the field's label.
+- Placement: put `UIProvider` outermost, outside `ToastProvider` and `AppShell`, so portaled UI (toasts, drawer, popovers) reads it too.
+- `locale`: `"ja"` or `"en"` picks a bundled dictionary (`ja` / `en` are also exported, typed as `UIMessages`). The dictionary is chosen by the language part, case-insensitively (`"en-US"`, `"EN_us"` → `en`); an unknown language falls back to `ja`, so bring your own strings with `messages`.
+- `locale` is passed to the `Intl` number formatting of `Progress`, `Meter` and `NumberField` only when you set it (a component's own `locale` prop wins). Without `locale` (or without a provider) `Intl` gets `undefined`, so number formatting stays the browser default and you can change only the text. An invalid tag (e.g. `""`) is not passed to `Intl`.
+- `messages`: a partial `UIMessages` laid over the dictionary. Keys are grouped per component (`toast.close`, `numberField.increment`, …). `undefined` / `null` values are ignored. `{label}` in `combobox.trigger` is replaced by the field's label. Define it as a constant outside the component or wrap it in `useMemo`: a new object each render re-renders everything below.
+- Nesting: an inner `UIProvider` without `locale` inherits the parent's locale and resolved messages, and `messages` is laid over them. Setting `locale` switches to that dictionary (the parent's `messages` are not carried over).
 - Priority: component props (`closeLabel`, `label`, `emptyText`, …) > `messages` > the `locale` dictionary > `ja`.
 - Prop naming: read-aloud text and button names are `xxxLabel` (`closeLabel`, `incrementLabel`, `indeterminateLabel`, `toneLabel`, …), visible sentences are `xxxText` (`emptyText`).
 - Not translated: your own content, and the developer-only `console.warn` in `CheckboxGroup`.
