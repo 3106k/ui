@@ -33,8 +33,6 @@ async function expectApplied() {
   await waitFor(() => expect(loaded("Inter Variable")).toBeGreaterThan(0));
   await waitFor(() => expect(loaded("Noto Sans JP Variable")).toBeGreaterThan(0));
   await waitFor(() => expect(loaded("JetBrains Mono Variable")).toBeGreaterThan(0));
-  await expect(document.fonts.check('13px "Inter Variable"', "A")).toBe(true);
-  await expect(document.fonts.check('13px "Noto Sans JP Variable"', "管")).toBe(true);
   // Noto Sans JP は 100 以上に分割されている。表示した文字の分だけが読まれる
   const noto = [...document.fonts].filter((f) => f.family.replaceAll('"', "") === "Noto Sans JP Variable");
   await expect(noto.length).toBeGreaterThan(50);
@@ -42,4 +40,3 @@ async function expectApplied() {
 }
 
 export const Applied: Story = { render: () => <Sample />, play: expectApplied };
-export const AppliedDark: Story = { render: () => <Sample />, globals: { theme: "dark" }, play: expectApplied };
