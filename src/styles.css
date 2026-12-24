@@ -40,9 +40,9 @@
   /* 余白は Tailwind の --spacing (4px の段) をそのまま使う。影はなし、ダイアログだけ薄く */
   --shadow-dialog: 0 8px 24px rgb(0 0 0 / 0.16);
 
-  /* フォント名だけ。Web フォントの配布・読み込みは利用側 (未対応) */
-  --font-sans: "Inter", "Noto Sans JP", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* 先頭は fonts.css が読むファミリ名 (Variable 付き) と一致させる。fonts.css を使わない利用側向けに素の名前も続ける */
+  --font-sans: "Inter Variable", "Noto Sans JP Variable", "Inter", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 
   --text-heading: 20px;
   --text-heading--line-height: 1.3;
