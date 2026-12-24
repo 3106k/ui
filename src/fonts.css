@@ -1,0 +1,6 @@
+/* Web フォント (OFL)。利用側は `import "@microgram/ui/fonts.css"` で読む。styles.css とは別エントリ (フォントを自前で用意するなら import しない)。
+   可変フォントの wght のみ (斜体・opsz は含めない)。unicode-range 分割のまま、使った文字の分だけ読まれる。
+   build (scripts/build-fonts.mjs) がこの @import を展開し、woff2 を dist/fonts/ にコピーして dist/fonts.css を作る。 */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/noto-sans-jp/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
