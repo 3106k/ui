@@ -17,4 +17,10 @@ import { Button, Dialog, DialogClose } from "@microgram/ui";
 
 The consuming app does not need Tailwind. Theme tokens are CSS variables (`--ui-color-primary`, …) and can be overridden on `:root`.
 
+### Dark mode
+
+Set `data-theme="dark"` on an ancestor (usually `<html>`) to switch to dark; anything else is light. Tokens are overridden per theme, so no extra CSS is needed. The `dark:` variant (`ui:dark:*`) follows the same attribute.
+
+Fonts: tokens name Inter / Noto Sans JP (`--ui-font-sans`) but the font files are not shipped; load them in your app.
+
 Requires React 18.3+ or 19.

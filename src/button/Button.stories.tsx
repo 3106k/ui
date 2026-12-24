@@ -24,3 +24,21 @@ export const Disabled: Story = {
     await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
+
+// ダークでも a11y (コントラスト) を検査する
+export const AllDark: Story = {
+  globals: { theme: "dark" },
+  render: (args) => (
+    <div style={{ display: "flex", gap: 8 }}>
+      <Button {...args} variant="primary">
+        保存
+      </Button>
+      <Button {...args} variant="secondary">
+        キャンセル
+      </Button>
+      <Button {...args} variant="danger">
+        削除
+      </Button>
+    </div>
+  ),
+};
