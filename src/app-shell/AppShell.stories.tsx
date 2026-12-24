@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { type ComponentProps, forwardRef } from "react";
 import { expect, within } from "storybook/test";
 import { Button } from "../button/Button";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
@@ -99,6 +100,7 @@ export const ApiKeys: Story = {
   render: () => <ApiKeysScreen />,
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("banner")).toBeInTheDocument();
+    await expect(canvas.queryByRole("complementary")).toBeNull();
     await expect(canvas.getByRole("main")).toBeInTheDocument();
     const sidebar = within(canvas.getByRole("navigation", { name: "メイン" }));
     await expect(sidebar.getByRole("link", { name: "API キー" })).toHaveAttribute("aria-current", "page");
@@ -149,36 +151,84 @@ export const ScrollsOnlyMain: Story = {
   },
 };
 
-// render プロップでリンク部品を差し替えられる (ここでは data 属性を足すだけのダミー)
-export const CustomLink: Story = {
-  render: () => (
-    <AppShell
-      sidebar={
-        <Sidebar>
-          <SidebarGroup>
-            <SidebarItem render={<a data-router-link="" href="#keys" />} current>
-              API キー
-            </SidebarItem>
-          </SidebarGroup>
-        </Sidebar>
-      }
-      header={
-        <Header
-          breadcrumbs={
-            <Breadcrumbs>
-              <BreadcrumbsItem render={<a data-router-link="" href="#keys" />}>コンソール</BreadcrumbsItem>
-              <BreadcrumbsItem current>API キー</BreadcrumbsItem>
-            </Breadcrumbs>
-          }
-        />
-      }
-    >
-      <PageHeader title="API キー" />
-    </AppShell>
+// TanStack Router の <Link> と同じ振る舞いのダミー: ref と props を DOM に渡し、active のとき自分で aria-current="page" を付ける
+const Link = forwardRef<HTMLAnchorElement, ComponentProps<"a"> & { to: string; active?: boolean }>(
+  ({ to, active, ...props }, ref) => (
+    <a ref={ref} href={to} data-router-link="" aria-current={active ? "page" : undefined} {...props} />
   ),
+);
+
+// render プロップでリンク部品を差し替えられる。ref・className が届き、Link 側の aria-current で強調される
+export const CustomLink: Story = {
+  render: () => {
+    const ref = (el: HTMLAnchorElement | null) => {
+      if (el) el.dataset.refReached = "";
+    };
+    return (
+      <AppShell
+        sidebar={
+          <Sidebar>
+            <SidebarGroup>
+              <SidebarItem ref={ref} className="extra-class" render={<Link to="#keys" active />}>
+                API キー
+              </SidebarItem>
+              <SidebarItem render={<Link to="#keys" />}>ログ</SidebarItem>
+            </SidebarGroup>
+          </Sidebar>
+        }
+        header={
+          <Header
+            breadcrumbs={
+              <Breadcrumbs>
+                <BreadcrumbsItem render={<Link to="#keys" />}>コンソール</BreadcrumbsItem>
+                <BreadcrumbsItem current href="#ignored">
+                  API キー
+                </BreadcrumbsItem>
+              </Breadcrumbs>
+            }
+          />
+        }
+      >
+        <PageHeader title="API キー" />
+      </AppShell>
+    );
+  },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("link", { name: "API キー" })).toHaveAttribute("data-router-link");
+    const nav = within(canvas.getByRole("navigation", { name: "メイン" }));
+    const active = nav.getByRole("link", { name: "API キー" });
+    await expect(active).toHaveAttribute("data-router-link");
+    await expect(active).toHaveAttribute("data-ref-reached");
+    await expect(active).toHaveClass("extra-class", "ui:flex");
+    await expect(active).toHaveAttribute("aria-current", "page");
+    await expect(getComputedStyle(active).fontWeight).toBe("600");
+    const other = nav.getByRole("link", { name: "ログ" });
+    await expect(other).not.toHaveAttribute("aria-current");
+    await expect(getComputedStyle(other).fontWeight).not.toBe("600");
     await expect(canvas.getByRole("link", { name: "コンソール" })).toHaveAttribute("data-router-link");
+    // 現在のパンくずはリンクにならず、a 用の props も付かない
+    const current = within(canvas.getByRole("navigation", { name: "パンくず" })).getByText("API キー");
+    await expect(current.tagName).toBe("SPAN");
+    await expect(current).not.toHaveAttribute("href");
+  },
+};
+
+// 利用側が preflight なしで body の既定 margin (8px) を残していても、文書全体はスクロールしない
+export const IgnoresBodyMargin: Story = {
+  render: () => <ApiKeysScreen />,
+  play: async () => {
+    // テスト環境の body は height / min-height が 100% なので、利用側の素の body (高さは内容次第) に揃えてから測る
+    document.body.style.margin = "8px";
+    document.body.style.height = "auto";
+    document.body.style.minHeight = "0";
+    try {
+      const root = document.documentElement;
+      await expect(root.scrollHeight).toBe(root.clientHeight);
+      await expect(root.scrollWidth).toBe(root.clientWidth);
+    } finally {
+      document.body.style.margin = "";
+      document.body.style.height = "";
+      document.body.style.minHeight = "";
+    }
   },
 };
 

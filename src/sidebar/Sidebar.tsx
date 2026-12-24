@@ -16,7 +16,7 @@ export type SidebarProps = {
 
 export function Sidebar({ brand, label = "メイン", footer, children }: SidebarProps): JSX.Element {
   return (
-    <aside className="ui:box-border ui:flex ui:h-full ui:flex-col ui:gap-5 ui:overflow-y-auto ui:border-r ui:border-border ui:bg-sidebar ui:px-3 ui:py-4">
+    <div className="ui:box-border ui:flex ui:h-full ui:flex-col ui:gap-5 ui:overflow-y-auto ui:border-r ui:border-border ui:bg-sidebar ui:px-3 ui:py-4">
       {brand && (
         <div className="ui:flex ui:items-center ui:gap-2.5 ui:px-2 ui:py-1 ui:text-title ui:font-semibold">{brand}</div>
       )}
@@ -24,7 +24,7 @@ export function Sidebar({ brand, label = "メイン", footer, children }: Sideba
         {children}
       </nav>
       {footer && <div className="ui:mt-auto ui:px-3 ui:text-caption ui:text-muted">{footer}</div>}
-    </aside>
+    </div>
   );
 }
 
@@ -54,9 +54,9 @@ export function SidebarGroup({ label, children }: SidebarGroupProps): JSX.Elemen
 }
 
 export type SidebarItemProps = ComponentProps<"a"> & {
-  /** 現在地。aria-current="page" になり、強調して表示する */
+  /** 現在地。aria-current="page" を付ける。強調は aria-current に連動するので、Link が自分で付ける場合は不要 */
   current?: boolean;
-  /** リンク要素の差し替え。例: `<Link to="/keys" />` (TanStack Router など)。省略すると <a> */
+  /** リンク要素の差し替え。例: `<Link to="/keys" />` (TanStack Router など)。省略すると <a>。使うときは href を渡さず、Link の to などを使う */
   render?: useRender.ComponentProps<"a">["render"];
 };
 
@@ -66,11 +66,11 @@ export function SidebarItem({ current, render, className, ...props }: SidebarIte
     render,
     props: {
       ...props,
-      "aria-current": current ? "page" : undefined,
+      ...(current && { "aria-current": "page" }),
       className: cx(
         "ui:flex ui:h-8 ui:items-center ui:rounded-control ui:px-3 ui:text-foreground ui:no-underline ui:hover:bg-surface-muted",
         "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
-        current && "ui:bg-primary-subtle ui:font-semibold ui:text-primary ui:hover:bg-primary-subtle",
+        "ui:aria-[current=page]:bg-primary-subtle ui:aria-[current=page]:font-semibold ui:aria-[current=page]:text-primary ui:aria-[current=page]:hover:bg-primary-subtle",
         className,
       ),
     },

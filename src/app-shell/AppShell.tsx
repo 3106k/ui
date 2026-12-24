@@ -10,11 +10,11 @@ export type AppShellProps = {
   children: ReactNode;
 };
 
-// サイドバーとヘッダーは固定し、本文だけスクロールさせる (画面の高さ = 100dvh)。
+// サイドバーとヘッダーは固定し、本文だけスクロールさせる。viewport に fixed で貼り付けるので、利用側の body の margin に左右されない。
 // ponytail: 狭い画面でのサイドバーの折りたたみは未対応 (幅は常に 16rem)。
 export function AppShell({ sidebar, header, children }: AppShellProps): JSX.Element {
   return (
-    <div className="ui:grid ui:h-dvh ui:grid-cols-[16rem_minmax(0,1fr)] ui:grid-rows-[auto_minmax(0,1fr)] ui:bg-background ui:font-sans ui:text-body ui:text-foreground">
+    <div className="ui:fixed ui:inset-0 ui:grid ui:grid-cols-[16rem_minmax(0,1fr)] ui:grid-rows-[auto_minmax(0,1fr)] ui:bg-background ui:font-sans ui:text-body ui:text-foreground">
       <div className="ui:row-span-2 ui:min-h-0">{sidebar}</div>
       {header}
       <main

@@ -39,25 +39,31 @@ export function Breadcrumbs({ label = "パンくず", children }: BreadcrumbsPro
 export type BreadcrumbsItemProps = ComponentProps<"a"> & {
   /** 現在のページ (最後の項目)。リンクにせず aria-current="page" の文字にする */
   current?: boolean;
-  /** リンク要素の差し替え。例: `<Link to="/dev" />`。省略すると <a> */
+  /** リンク要素の差し替え。例: `<Link to="/dev" />`。省略すると <a>。使うときは href を渡さず、Link の to などを使う */
   render?: useRender.ComponentProps<"a">["render"];
 };
 
-export function BreadcrumbsItem({ current, render, className, ...props }: BreadcrumbsItemProps): JSX.Element {
-  const element = useRender({
-    defaultTagName: current ? "span" : "a",
-    render: current ? undefined : render,
-    props: {
-      ...props,
-      "aria-current": current ? "page" : undefined,
-      className: cx(
-        current
-          ? "ui:text-foreground"
-          : "ui:rounded-control ui:hover:underline ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
-        className,
-      ),
-    },
-  });
+export function BreadcrumbsItem({ current, render, className, children, ...props }: BreadcrumbsItemProps): JSX.Element {
+  // 現在のページはリンクではないので、a 用の props (href など) は流さない
+  const element = useRender(
+    current
+      ? {
+          defaultTagName: "span",
+          props: { "aria-current": "page", children, className: cx("ui:text-foreground", className) },
+        }
+      : {
+          defaultTagName: "a",
+          render,
+          props: {
+            ...props,
+            children,
+            className: cx(
+              "ui:rounded-control ui:hover:underline ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
+              className,
+            ),
+          },
+        },
+  );
   return (
     <li className="ui:flex ui:items-center ui:gap-1.5">
       {element}
