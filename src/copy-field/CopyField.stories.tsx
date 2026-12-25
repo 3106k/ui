@@ -77,3 +77,18 @@ export const English: Story = {
 };
 
 export const CopiedDark: Story = { ...Default, globals: { theme: "dark" } };
+
+// 続けて押しても、表示は最後に押してから 3 秒残る (先の押下の timer が後の表示を消さない)
+export const RapidClicks: Story = {
+  play: async ({ canvas, userEvent }) => {
+    stubClipboard(() => new Promise((r) => setTimeout(r, 300)));
+    const button = canvas.getByRole("button", { name: "招待リンクをコピー" });
+    await userEvent.click(button);
+    await new Promise((r) => setTimeout(r, 100));
+    await userEvent.click(button);
+    // 1 回目の timer は約 3.3 秒後。2 回目 (約 3.4 秒後) より前に消えてはいけない
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("コピーしました"));
+    await new Promise((r) => setTimeout(r, 3050));
+    await expect(canvas.getByRole("status")).toHaveTextContent("コピーしました");
+  },
+};

@@ -18,16 +18,26 @@ export function CopyField({ label, description, name, className, value, copyLabe
   const m = useMessages().copyField;
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   async function copy() {
-    clearTimeout(timer.current);
+    let next: "copied" | "failed" = "copied";
     try {
       await navigator.clipboard.writeText(value);
-      setState("copied");
     } catch {
-      setState("failed");
+      next = "failed";
     }
+    if (!mounted.current) return;
+    setState(next);
+    // await をまたぐので、登録の直前にも消す (続けて押しても最後の押下から 3 秒残す)
+    clearTimeout(timer.current);
     timer.current = setTimeout(() => setState("idle"), 3000);
   }
 

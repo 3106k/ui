@@ -154,3 +154,16 @@ export const LoadingKeepsAria: Story = {
 };
 
 export const LoadingDark: Story = { ...Loading, globals: { theme: "dark" } };
+
+// loading と disabled が重なったら disabled が優先: 本物の disabled (フォーカスされない)・Spinner なし・aria-busy なし
+export const LoadingAndDisabled: Story = {
+  args: { loading: true, disabled: true },
+  play: async ({ canvas, userEvent }) => {
+    const button = canvas.getByRole("button");
+    await expect(button).toBeDisabled();
+    await expect(button).not.toHaveAttribute("aria-busy");
+    await expect(button.querySelector("svg")).toBeNull();
+    await userEvent.tab();
+    await expect(button).not.toHaveFocus();
+  },
+};

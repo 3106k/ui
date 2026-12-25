@@ -163,3 +163,12 @@ export const ErrorDark: Story = {
   globals: { theme: "dark" },
   args: { description: "請求書に載る国", error: "請求先の国を選んでください" },
 };
+
+export const Required: Story = {
+  args: { required: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("combobox", { name: "請求先の国" });
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByText("*")).toHaveAttribute("aria-hidden", "true");
+  },
+};

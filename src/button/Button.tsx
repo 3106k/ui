@@ -38,19 +38,21 @@ export function Button({
   children,
   ...props
 }: ButtonProps): JSX.Element {
+  // disabled が重なったら disabled を優先する (見た目も振る舞いも disabled のまま)
+  const busy = loading && !disabled;
   return (
     <BaseButton
       {...props}
-      disabled={disabled || loading}
-      focusableWhenDisabled={props.focusableWhenDisabled ?? (loading ? true : undefined)}
-      aria-busy={loading || props["aria-busy"]}
+      disabled={disabled || busy}
+      focusableWhenDisabled={props.focusableWhenDisabled ?? (busy ? true : undefined)}
+      aria-busy={busy || props["aria-busy"]}
       className={cx(
         // disabled と重なるときは disabled の見た目
-        buttonClass(variant, loading && !disabled),
+        buttonClass(variant, busy),
         typeof className === "string" && className,
       )}
     >
-      {loading ? (
+      {busy ? (
         <>
           {/* opacity-0: 読み上げのボタン名は残し、幅も保つ */}
           <span className="ui:inline-flex ui:items-center ui:gap-2 ui:opacity-0">{children}</span>

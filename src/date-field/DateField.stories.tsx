@@ -58,3 +58,13 @@ export const ErrorDark: Story = {
   globals: { theme: "dark" },
   args: { error: "開始日は終了日より前にしてください" },
 };
+
+export const Required: Story = {
+  args: { required: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByLabelText(/集計期間の開始日/);
+    await expect(input).toBeRequired();
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByText("*")).toHaveAttribute("aria-hidden", "true");
+  },
+};

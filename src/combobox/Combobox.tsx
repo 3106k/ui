@@ -42,7 +42,15 @@ export function Combobox({
     [options],
   );
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      name={name}
+      disabled={disabled}
+      required={required}
+      className={className}
+    >
       <BaseCombobox.Root
         items={items}
         required={required}
@@ -52,7 +60,11 @@ export function Combobox({
         onValueChange={onValueChange && ((v) => onValueChange(v as string | null))}
       >
         <div className="ui:relative">
-          <BaseCombobox.Input placeholder={placeholder} className={`${controlClass} ui:pr-8`} />
+          <BaseCombobox.Input
+            placeholder={placeholder}
+            aria-required={required || undefined}
+            className={`${controlClass} ui:pr-8`}
+          />
           <BaseCombobox.Trigger
             aria-label={
               triggerLabel ??
