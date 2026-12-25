@@ -71,23 +71,26 @@ export type MeterProps = Omit<ComponentProps<typeof BaseMeter.Root>, "children">
   tone?: MeterTone;
   /** 値を % で右に表示する (既定 true) */
   showValue?: boolean;
+  /** 右に出す文字と aria-valuetext を、% の代わりに差し替える (例: "12,940 / 50,000")。value / min / max はそのまま */
+  valueText?: string;
 };
 
 /**
  * 使用量など、範囲の中での割合 (進捗ではない)。
  * 右の「82%」は format なしで value に % を付けて出る。`format` は value そのものを整形する (percent なら 0〜1 を想定)。
  */
-export function Meter({ label, tone, showValue = true, className, ...props }: MeterProps): JSX.Element {
+export function Meter({ label, tone, showValue = true, valueText, className, ...props }: MeterProps): JSX.Element {
   const locale = useIntlLocale();
   return (
     <BaseMeter.Root
       locale={locale}
       {...props}
+      {...(valueText != null && { "aria-valuetext": valueText })}
       className={cx("ui:flex ui:flex-col ui:gap-1.5 ui:font-sans", typeof className === "string" && className)}
     >
       <div className={row}>
         <BaseMeter.Label className="ui:font-semibold">{label}</BaseMeter.Label>
-        {showValue && <BaseMeter.Value />}
+        {showValue && (valueText != null ? <span>{valueText}</span> : <BaseMeter.Value />)}
       </div>
       <BaseMeter.Track className={track}>
         <BaseMeter.Indicator

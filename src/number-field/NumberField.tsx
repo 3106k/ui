@@ -58,7 +58,15 @@ export function NumberField({
   const m = useMessages().numberField;
   const providerLocale = useIntlLocale();
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      name={name}
+      disabled={disabled}
+      required={required}
+      className={className}
+    >
       <BaseNumberField.Root
         value={value}
         defaultValue={defaultValue}
@@ -81,6 +89,7 @@ export function NumberField({
           </BaseNumberField.Decrement>
           <BaseNumberField.Input
             placeholder={placeholder}
+            aria-required={required || undefined}
             aria-roledescription={roleDescriptionLabel ?? m.roleDescription}
             aria-describedby={unit != null ? unitId : undefined}
             className={`${controlClass} ui:min-w-0 ui:flex-1 ui:rounded-none ui:border-x-0 ui:text-center ui:tabular-nums`}

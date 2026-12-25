@@ -96,3 +96,12 @@ export const ErrorDark: Story = {
   globals: { theme: "dark" },
   args: { error: "上限は 0〜100 GB の範囲で入力してください" },
 };
+
+export const Required: Story = {
+  args: { required: true },
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "使用量の上限" });
+    await expect(input).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByText("*")).toHaveAttribute("aria-hidden", "true");
+  },
+};

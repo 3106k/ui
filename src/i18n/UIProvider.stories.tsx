@@ -5,6 +5,7 @@ import { Alert } from "../alert/Alert";
 import { AppShell } from "../app-shell/AppShell";
 import { Button } from "../button/Button";
 import { Combobox } from "../combobox/Combobox";
+import { CopyField } from "../copy-field/CopyField";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
 import { NumberField } from "../number-field/NumberField";
 import { Pagination, PaginationItem } from "../pagination/Pagination";
@@ -383,5 +384,19 @@ export const NumberFormatLocale: Story = {
     await expect(canvas.getByRole("meter", { name: "Used" })).toHaveAttribute("aria-valuetext", "1.234,5");
     // 辞書の無い locale は ja
     await expect(canvas.getByRole("button", { name: "減らす" })).toBeInTheDocument();
+  },
+};
+
+// コピーのボタンの文言が messages で差し替わる
+export const CopyFieldMessages: Story = {
+  render: () => (
+    <UIProvider locale="en" messages={{ copyField: { copied: "Done!" } }}>
+      <CopyField label="Key" value="abc" />
+    </UIProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+    await userEvent.click(canvas.getByRole("button", { name: "Copy Key" }));
+    await waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent("Done!"));
   },
 };

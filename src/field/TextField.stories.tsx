@@ -45,3 +45,28 @@ export const ErrorDark: Story = {
   globals: { theme: "dark" },
   args: { label: "名前", description: "40 文字以内", error: "名前は 40 文字以内で入力してください" },
 };
+
+// 必須: 見出しに印 (読み上げには出ない)・入力に required / aria-required
+export const Required: Story = {
+  args: { label: "名前", required: true },
+  render: (args) => (
+    <div className="ui:flex ui:max-w-sm ui:flex-col ui:gap-3">
+      <TextField {...args} />
+      <TextField label="メモ" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const input = canvas.getByRole("textbox", { name: "名前" });
+    await expect(input).toBeRequired();
+    await expect(input).toHaveAttribute("aria-required", "true");
+    const mark = canvas.getByText("*");
+    await expect(mark).toHaveAttribute("aria-hidden", "true");
+    await expect(mark.closest("label")).toBe(canvas.getByText("名前").closest("label"));
+    const memo = canvas.getByRole("textbox", { name: "メモ" });
+    await expect(memo).not.toBeRequired();
+    await expect(memo).not.toHaveAttribute("aria-required");
+    await expect(canvas.getAllByText("*")).toHaveLength(1);
+  },
+};
+
+export const RequiredDark: Story = { ...Required, globals: { theme: "dark" } };

@@ -126,3 +126,47 @@ export const OpenDark: Story = {
     await waitFor(() => expect(getComputedStyle(popup).opacity).toBe("1"));
   },
 };
+
+// 見出しを見た目だけ隠す (読み上げには残る)。表の中で使う
+export const HiddenLabel: Story = {
+  args: { label: "田中さんの役割", hideLabel: true },
+  play: async ({ canvas }) => {
+    const trigger = canvas.getByRole("combobox", { name: "田中さんの役割" });
+    const label = canvas.getByText("田中さんの役割");
+    // 1px の sr-only。画面には出ない
+    await expect(label.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    await expect(trigger).toBeVisible();
+    await expect(trigger.getBoundingClientRect().height).toBeGreaterThan(0);
+  },
+};
+
+// size="sm": 高さが小さい (既定は 32px)
+export const Small: Story = {
+  render: (args) => (
+    <div className="ui:flex ui:max-w-xs ui:flex-col ui:gap-3">
+      <Select {...args} label="標準" />
+      <Select {...args} label="小" size="sm" hideLabel />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const md = canvas.getByRole("combobox", { name: "標準" });
+    const sm = canvas.getByRole("combobox", { name: "小" });
+    await expect(md.getBoundingClientRect().height).toBe(32);
+    await expect(sm.getBoundingClientRect().height).toBe(24);
+    // 小さくても開いて選べる
+    await userEvent.click(sm);
+    await userEvent.click(await screen.findByRole("option", { name: "live" }));
+    await waitFor(() => expect(sm).toHaveTextContent("live"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+  },
+};
+
+export const SmallDark: Story = { ...Small, globals: { theme: "dark" } };
+
+export const Required: Story = {
+  args: { required: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("combobox", { name: "モード" })).toHaveAttribute("aria-required", "true");
+    await expect(canvas.getByText("*")).toHaveAttribute("aria-hidden", "true");
+  },
+};

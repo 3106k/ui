@@ -69,3 +69,21 @@ export const MonthlyUsage: Story = {
 };
 
 export const MeterDark: Story = { ...MonthlyUsage, globals: { theme: "dark" } };
+
+// valueText: % 以外の文字を右に出し、aria-valuetext にもなる
+export const MeterValueText: Story = {
+  render: () => (
+    <div className="ui:max-w-sm">
+      <Meter label="イベント数 (月)" value={12940} min={0} max={50000} valueText="12,940 / 50,000" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const meter = canvas.getByRole("meter", { name: "イベント数 (月)" });
+    await expect(meter).toHaveAttribute("aria-valuenow", "12940");
+    await expect(meter).toHaveAttribute("aria-valuetext", "12,940 / 50,000");
+    await expect(canvas.getByText("12,940 / 50,000")).toBeInTheDocument();
+    await expect(canvas.queryByText(/%/)).not.toBeInTheDocument();
+  },
+};
+
+export const MeterValueTextDark: Story = { ...MeterValueText, globals: { theme: "dark" } };
