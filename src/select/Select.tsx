@@ -2,11 +2,17 @@
 import { CSPProvider } from "@base-ui/react/csp-provider";
 import { Select as BaseSelect } from "@base-ui/react/select";
 import type { JSX } from "react";
-import { controlClass, Field, type FieldProps } from "../field/Field";
+import { cx } from "../cx";
+import { controlClass, controlSmClass, Field, type FieldProps } from "../field/Field";
 
 export type SelectOption = { value: string; label: string };
 
-export type SelectProps = Pick<FieldProps, "label" | "description" | "error" | "name" | "disabled" | "className"> & {
+export type SelectProps = Pick<
+  FieldProps,
+  "label" | "description" | "error" | "name" | "disabled" | "required" | "hideLabel" | "className"
+> & {
+  /** 高さ。sm は 24px (表の中で役割を選ぶ用)。既定 md は 32px */
+  size?: "sm" | "md";
   options: readonly SelectOption[];
   placeholder?: string;
   value?: string | null;
@@ -20,6 +26,9 @@ export function Select({
   error,
   name,
   disabled,
+  required,
+  hideLabel,
+  size = "md",
   className,
   options,
   placeholder,
@@ -28,12 +37,31 @@ export function Select({
   onValueChange,
 }: SelectProps): JSX.Element {
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      name={name}
+      disabled={disabled}
+      required={required}
+      hideLabel={hideLabel}
+      className={className}
+    >
       {/* SelectPopup が差し込む <style> は style-src を絞った CSP で拒否されるので止める (alignItemWithTrigger もスクロール矢印も使わないので、その CSS は不要) */}
       <CSPProvider disableStyleElements>
-        <BaseSelect.Root items={options} value={value} defaultValue={defaultValue} onValueChange={onValueChange}>
+        <BaseSelect.Root
+          items={options}
+          required={required}
+          value={value}
+          defaultValue={defaultValue}
+          onValueChange={onValueChange}
+        >
           <BaseSelect.Trigger
-            className={`${controlClass} ui:flex ui:items-center ui:justify-between ui:gap-2 ui:text-left`}
+            aria-required={required || undefined}
+            className={cx(
+              size === "sm" ? controlSmClass : controlClass,
+              "ui:flex ui:items-center ui:justify-between ui:gap-2 ui:text-left",
+            )}
           >
             <BaseSelect.Value placeholder={placeholder} className="ui:truncate ui:data-placeholder:text-muted" />
             <BaseSelect.Icon className="ui:flex-none ui:text-muted">

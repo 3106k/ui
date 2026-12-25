@@ -2,6 +2,7 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps, JSX } from "react";
 import { cx } from "../cx";
+import { Spinner } from "../spinner/Spinner";
 
 // preflight なしの利用側ではブラウザ既定の border (outset) が出るので、全 variant で style・幅・色を明示する
 const variants = {
@@ -13,19 +14,55 @@ const variants = {
 export type ButtonVariant = keyof typeof variants;
 
 /** Button と ButtonLink が共有する見た目 */
-export function buttonClass(variant: ButtonVariant): string {
+export function buttonClass(variant: ButtonVariant, busy = false): string {
   return cx(
     "ui:box-border ui:inline-flex ui:h-8 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-3.5 ui:font-sans ui:text-body ui:font-semibold",
     "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
-    "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
+    // 処理中 (busy) は薄くせず、押せないことはカーソルで示す
+    busy ? "ui:relative ui:cursor-progress" : "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
     variants[variant],
   );
 }
 
 export type ButtonProps = ComponentProps<typeof BaseButton> & {
   variant?: ButtonVariant;
+  /** 処理中。Spinner を出し、押せなくし (フォーカスは残る)、aria-busy を付ける。幅は変わらない (文字は透明にして場所だけ残す) */
+  loading?: boolean;
 };
 
-export function Button({ variant = "primary", className, ...props }: ButtonProps): JSX.Element {
-  return <BaseButton {...props} className={cx(buttonClass(variant), typeof className === "string" && className)} />;
+export function Button({
+  variant = "primary",
+  loading,
+  disabled,
+  className,
+  children,
+  ...props
+}: ButtonProps): JSX.Element {
+  return (
+    <BaseButton
+      {...props}
+      disabled={disabled || loading}
+      focusableWhenDisabled={props.focusableWhenDisabled ?? (loading ? true : undefined)}
+      aria-busy={loading || props["aria-busy"]}
+      className={cx(
+        // disabled と重なるときは disabled の見た目
+        buttonClass(variant, loading && !disabled),
+        typeof className === "string" && className,
+      )}
+    >
+      {loading ? (
+        <>
+          {/* opacity-0: 読み上げのボタン名は残し、幅も保つ */}
+          <span className="ui:inline-flex ui:items-center ui:gap-2 ui:opacity-0">{children}</span>
+          <Spinner
+            role="presentation"
+            label=""
+            className="ui:absolute ui:inset-0 ui:items-center ui:justify-center ui:[&_circle]:stroke-current ui:[&_circle]:opacity-30 ui:[&_svg]:text-current"
+          />
+        </>
+      ) : (
+        children
+      )}
+    </BaseButton>
+  );
 }

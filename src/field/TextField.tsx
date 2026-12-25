@@ -12,12 +12,21 @@ export function TextField({
   error,
   name,
   disabled,
+  required,
   className,
   ...props
 }: TextFieldProps): JSX.Element {
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
-      <Input {...props} className={controlClass} />
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      name={name}
+      disabled={disabled}
+      required={required}
+      className={className}
+    >
+      <Input {...props} required={required} aria-required={required || undefined} className={controlClass} />
     </Field>
   );
 }

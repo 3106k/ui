@@ -10,6 +10,14 @@ export type UIMessages = {
     /** label が文字列でないときの開くボタンの名前 */
     triggerUnlabeled: string;
   };
+  copyField: {
+    /** ボタンの表示 (見出しが文字列でないときはこれがボタン名) */
+    copy: string;
+    /** 見出しが文字列のときのボタン名。`{label}` は CopyField の label に置き換わる */
+    copyLabeled: string;
+    copied: string;
+    failed: string;
+  };
   numberField: { increment: string; decrement: string; roleDescription: string };
   pagination: { label: string };
   popover: { close: string };
@@ -27,6 +35,12 @@ export const ja: UIMessages = {
   appShell: { drawer: "メニュー", openMenu: "メニューを開く" },
   breadcrumbs: { label: "パンくず" },
   combobox: { empty: "該当する候補がありません", trigger: "{label}の候補を開く", triggerUnlabeled: "候補を開く" },
+  copyField: {
+    copy: "コピー",
+    copyLabeled: "{label}をコピー",
+    copied: "コピーしました",
+    failed: "コピーできませんでした",
+  },
   numberField: { increment: "増やす", decrement: "減らす", roleDescription: "数値" },
   pagination: { label: "ページ送り" },
   popover: { close: "閉じる" },
@@ -41,6 +55,7 @@ export const en: UIMessages = {
   appShell: { drawer: "Menu", openMenu: "Open menu" },
   breadcrumbs: { label: "Breadcrumb" },
   combobox: { empty: "No matching options", trigger: "Show options for {label}", triggerUnlabeled: "Show options" },
+  copyField: { copy: "Copy", copyLabeled: "Copy {label}", copied: "Copied", failed: "Could not copy" },
   numberField: { increment: "Increase", decrement: "Decrease", roleDescription: "Number" },
   pagination: { label: "Pagination" },
   popover: { close: "Close" },

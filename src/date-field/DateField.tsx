@@ -13,12 +13,27 @@ export function DateField({
   error,
   name,
   disabled,
+  required,
   className,
   ...props
 }: DateFieldProps): JSX.Element {
   return (
-    <Field label={label} description={description} error={error} name={name} disabled={disabled} className={className}>
-      <Input {...props} type="date" className={controlClass} />
+    <Field
+      label={label}
+      description={description}
+      error={error}
+      name={name}
+      disabled={disabled}
+      required={required}
+      className={className}
+    >
+      <Input
+        {...props}
+        required={required}
+        aria-required={required || undefined}
+        type="date"
+        className={controlClass}
+      />
     </Field>
   );
 }

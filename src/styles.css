@@ -34,6 +34,15 @@
   --color-info-subtle: #e9f0f2;
   --color-scrim: rgb(20 24 31 / 0.45);
 
+  /* チャートの系列色: primary の濃淡 5 段 (1 が濃く、5 が淡い)。出力では --ui-chart-1〜5。
+     5 段とも地 (surface) に 3:1 以上、隣り合う段は 1.25:1 以上 (ストーリー tokens/ChartColors が検査する)。
+     淡い段は地との差が小さいので、色だけに頼らず名前や値を文字で添える。成功・失敗の色は系列に使わない */
+  --chart-1: #1b3265;
+  --chart-2: #244489;
+  --chart-3: #2e56ad;
+  --chart-4: #3e6bcc;
+  --chart-5: #6286d5;
+
   --radius-control: 4px;
   --radius-card: 6px;
 
@@ -77,4 +86,9 @@
   --ui-color-info: #0db9d7;
   --ui-color-info-subtle: #183341;
   --ui-color-scrim: rgb(12 14 20 / 0.7);
+  --ui-chart-1: #b5c9f2;
+  --ui-chart-2: #8eaceb;
+  --ui-chart-3: #6c92e5;
+  --ui-chart-4: #4b7adf;
+  --ui-chart-5: #2f65da;
 }

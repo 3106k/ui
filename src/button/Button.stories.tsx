@@ -97,3 +97,60 @@ export const AsLink: Story = {
 };
 
 export const AsLinkDark: Story = { ...AsLink, globals: { theme: "dark" } };
+
+// 処理中: Spinner・押せない・aria-busy。幅は通常のときと同じ
+export const Loading: Story = {
+  render: (args) => (
+    <div className="ui:flex ui:items-start ui:gap-2">
+      <Button {...args}>保存</Button>
+      <Button {...args} loading>
+        保存
+      </Button>
+      <Button {...args} variant="secondary" loading>
+        キャンセル
+      </Button>
+    </div>
+  ),
+  play: async ({ args, canvas, userEvent }) => {
+    const [idle, busy, secondary] = canvas.getAllByRole("button");
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(busy).toHaveAttribute("aria-disabled", "true");
+    await expect(idle).not.toHaveAttribute("aria-busy");
+    await expect(busy.querySelector("svg")).not.toBeNull();
+    await expect(busy).toHaveAccessibleName("保存");
+    await expect(busy.getBoundingClientRect().width).toBe(idle.getBoundingClientRect().width);
+    await expect(busy.getBoundingClientRect().height).toBe(idle.getBoundingClientRect().height);
+    await userEvent.click(busy);
+    await userEvent.click(secondary as HTMLElement);
+    await expect(args.onClick).not.toHaveBeenCalled();
+    await userEvent.click(idle as HTMLElement);
+    await expect(args.onClick).toHaveBeenCalledOnce();
+  },
+};
+
+// 処理中でもフォーカスは残り、Enter でも送信されない
+export const LoadingKeepsFocus: Story = {
+  args: { loading: true },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.tab();
+    await expect(canvas.getByRole("button")).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onClick).not.toHaveBeenCalled();
+  },
+};
+
+// 利用側の aria-* は消さない
+export const LoadingKeepsAria: Story = {
+  args: { loading: true, "aria-describedby": "hint" },
+  render: (args) => (
+    <>
+      <Button {...args} />
+      <p id="hint">保存しています</p>
+    </>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button")).toHaveAccessibleDescription("保存しています");
+  },
+};
+
+export const LoadingDark: Story = { ...Loading, globals: { theme: "dark" } };
