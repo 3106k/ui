@@ -157,6 +157,7 @@ export const Small: Story = {
     await userEvent.click(sm);
     await userEvent.click(await screen.findByRole("option", { name: "live" }));
     await waitFor(() => expect(sm).toHaveTextContent("live"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
   },
 };
 

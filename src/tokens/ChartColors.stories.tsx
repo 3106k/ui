@@ -16,7 +16,7 @@ function Swatches() {
             data-swatch={n}
             aria-hidden="true"
             className="ui:inline-block ui:h-3 ui:w-3 ui:rounded-sm"
-            style={{ background: `var(--ui-chart-${n})` }}
+            style={{ background: `var(--ui-color-chart-${n})` }}
           />
           <span>系列 {n}</span>
         </li>
@@ -49,7 +49,7 @@ async function check() {
     return getComputedStyle(probe).color;
   };
   const bg = resolve(surface.trim());
-  const colors = steps.map((n) => resolve(`var(--ui-chart-${n})`));
+  const colors = steps.map((n) => resolve(`var(--ui-color-chart-${n})`));
   probe.remove();
   for (const c of colors) {
     await expect(c).toMatch(/^rgb/);
