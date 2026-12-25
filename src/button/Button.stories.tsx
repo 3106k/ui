@@ -167,3 +167,57 @@ export const LoadingAndDisabled: Story = {
     await expect(button).not.toHaveFocus();
   },
 };
+
+// loading の submit ボタンは、どの経路でも form を送信しない (二重送信しない)
+export const LoadingDoesNotSubmit: Story = {
+  render: () => {
+    const onSubmit = fn((e: React.FormEvent) => e.preventDefault());
+    return (
+      <form onSubmit={onSubmit} data-testid="form">
+        <input aria-label="名前" />
+        <Button type="submit" loading>
+          保存
+        </Button>
+      </form>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    const form = canvas.getByTestId("form") as HTMLFormElement;
+    let submitted = 0;
+    form.addEventListener("submit", () => {
+      submitted++;
+    });
+    // (a) 別の input で Enter (暗黙の送信)
+    await userEvent.click(canvas.getByRole("textbox", { name: "名前" }));
+    await userEvent.keyboard("{Enter}");
+    // (b) ボタンにフォーカスして Enter と Space、クリック
+    await userEvent.tab();
+    await expect(canvas.getByRole("button")).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await userEvent.click(canvas.getByRole("button"));
+    await expect(submitted).toBe(0);
+  },
+};
+
+// 対照: loading でなければ同じ操作で送信される (上の検査が空振りでないことの確認)
+export const SubmitsWhenIdle: Story = {
+  render: () => (
+    <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
+      <input aria-label="名前" />
+      <Button type="submit">保存</Button>
+    </form>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    let submitted = 0;
+    (canvas.getByTestId("form") as HTMLFormElement).addEventListener("submit", () => {
+      submitted++;
+    });
+    await userEvent.click(canvas.getByRole("textbox", { name: "名前" }));
+    await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await expect(submitted).toBe(3);
+  },
+};
