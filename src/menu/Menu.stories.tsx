@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
-import { Menu, MenuItem, MenuLinkItem, MenuSeparator } from "./Menu";
+import { Dialog, DialogClose, IconButton, MenuLinkItem, MenuRadioGroup, MenuRadioItem } from "../index";
+import { Menu, MenuItem, MenuSeparator } from "./Menu";
 
 // API キー一覧の行の操作メニュー
 const meta: Meta<typeof Menu> = {
@@ -97,5 +99,107 @@ export const RowActionsDark: Story = {
     await openAndSettle(canvas, userEvent);
     await userEvent.keyboard("{End}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "失効" })).toHaveFocus());
+  },
+};
+
+// 「選択中」の項目 (ラジオ)。テナントやテーマの切り替え用
+function TenantMenu({ onValueChange }: { onValueChange?: (v: string) => void }) {
+  const [tenant, setTenant] = useState("dev");
+  return (
+    <Menu trigger={<Button variant="secondary">テナント</Button>}>
+      <MenuRadioGroup
+        value={tenant}
+        onValueChange={(v) => {
+          setTenant(v as string);
+          onValueChange?.(v as string);
+        }}
+      >
+        <MenuRadioItem value="dev">開発</MenuRadioItem>
+        <MenuRadioItem value="stg">ステージング</MenuRadioItem>
+        <MenuRadioItem value="prod">本番</MenuRadioItem>
+      </MenuRadioGroup>
+    </Menu>
+  );
+}
+
+export const SelectedItem: Story = {
+  render: () => <TenantMenu />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "テナント" }));
+    const menu = await screen.findByRole("menu");
+    await waitFor(() => expect(getComputedStyle(menu).opacity).toBe("1"));
+    const items = screen.getAllByRole("menuitemradio");
+    await expect(items).toHaveLength(3);
+    await expect(screen.getByRole("menuitemradio", { name: "開発" })).toHaveAttribute("aria-checked", "true");
+    await expect(screen.getByRole("menuitemradio", { name: "本番" })).toHaveAttribute("aria-checked", "false");
+    // 選ぶとメニューが閉じ、開き直すと選択が移っている
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "本番" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await userEvent.click(canvas.getByRole("button", { name: "テナント" }));
+    await screen.findByRole("menu");
+    await expect(screen.getByRole("menuitemradio", { name: "本番" })).toHaveAttribute("aria-checked", "true");
+    await expect(screen.getByRole("menuitemradio", { name: "開発" })).toHaveAttribute("aria-checked", "false");
+  },
+};
+
+export const SelectedItemDark: Story = {
+  globals: { theme: "dark" },
+  render: () => <TenantMenu />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "テナント" }));
+    const menu = await screen.findByRole("menu");
+    await waitFor(() => expect(getComputedStyle(menu).opacity).toBe("1"));
+    await userEvent.keyboard("{ArrowDown}");
+  },
+};
+
+// 行の 3 点メニュー (IconButton) の「削除」から、trigger なしの Dialog で確認を開く
+function DeleteFromMenu() {
+  const [confirm, setConfirm] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  return (
+    <>
+      <Menu trigger={<IconButton aria-label="本番サーバー の操作">⋯</IconButton>}>
+        <MenuItem>コピー</MenuItem>
+        <MenuSeparator />
+        <MenuItem tone="danger" onClick={() => setConfirm(true)}>
+          削除
+        </MenuItem>
+      </Menu>
+      <Dialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title="本番サーバー を削除しますか？"
+        description="この操作は取り消せません。"
+        footer={
+          <>
+            <DialogClose render={<Button variant="secondary" />}>キャンセル</DialogClose>
+            <DialogClose render={<Button variant="danger" />} onClick={() => setDeleted(true)}>
+              削除する
+            </DialogClose>
+          </>
+        }
+      />
+      <output>{deleted ? "削除しました" : ""}</output>
+    </>
+  );
+}
+
+export const OpenDialogFromItem: Story = {
+  render: () => <DeleteFromMenu />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "本番サーバー の操作" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "削除" }));
+    const dialog = await screen.findByRole("dialog", { name: "本番サーバー を削除しますか？" });
+    await waitFor(() => {
+      expect(dialog).not.toHaveAttribute("data-starting-style");
+      expect(getComputedStyle(dialog).opacity).toBe("1");
+    });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+    // メニューは閉じている
+    await expect(screen.queryByRole("menu")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "削除する" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await expect(canvas.getByText("削除しました")).toBeInTheDocument();
   },
 };

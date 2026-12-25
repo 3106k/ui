@@ -3,8 +3,8 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { JSX, ReactElement, ReactNode } from "react";
 
 export type DialogProps = {
-  /** 開くきっかけになる要素。Button などをそのまま渡す */
-  trigger: ReactElement;
+  /** 開くきっかけになる要素。Button などをそのまま渡す。省略すると open / onOpenChange だけで開閉する (メニューの項目など別の場所から開くとき) */
+  trigger?: ReactElement;
   title: ReactNode;
   description?: ReactNode;
   /** 下部のボタン列。閉じるボタンは <DialogClose> で包む */
@@ -25,7 +25,7 @@ export function Dialog({
 }: DialogProps): JSX.Element {
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
-      <BaseDialog.Trigger render={trigger} />
+      {trigger && <BaseDialog.Trigger render={trigger} />}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="ui:fixed ui:inset-0 ui:bg-scrim ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0" />
         <BaseDialog.Popup className="ui:box-border ui:fixed ui:top-1/2 ui:left-1/2 ui:w-[min(32rem,calc(100vw-2rem))] ui:-translate-x-1/2 ui:-translate-y-1/2 ui:rounded-card ui:border ui:border-border ui:bg-surface ui:p-5 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:transition-all ui:data-starting-style:scale-95 ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0">

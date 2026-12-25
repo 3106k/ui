@@ -69,3 +69,39 @@ export function MenuSeparator({ className, ...props }: MenuSeparatorProps): JSX.
     />
   );
 }
+
+export type MenuRadioGroupProps = ComponentProps<typeof BaseMenu.RadioGroup>;
+/** 「選択中」の項目の群。value / onValueChange で選択を持つ。中に <MenuRadioItem> を並べる (テナントやテーマの切り替え) */
+export const MenuRadioGroup: typeof BaseMenu.RadioGroup = BaseMenu.RadioGroup;
+
+export type MenuRadioItemProps = ComponentProps<typeof BaseMenu.RadioItem>;
+
+/** 選択中の項目には左にチェックが付く (aria-checked)。選ぶとメニューは閉じる */
+export function MenuRadioItem({ className, children, ...props }: MenuRadioItemProps): JSX.Element {
+  return (
+    <BaseMenu.RadioItem
+      closeOnClick
+      {...props}
+      className={cx(itemClass("neutral"), typeof className === "string" && className)}
+    >
+      <span aria-hidden="true" className="ui:flex ui:h-4 ui:w-4 ui:flex-none ui:items-center ui:justify-center">
+        <BaseMenu.RadioItemIndicator>
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="m5 12 5 5L20 7" />
+          </svg>
+        </BaseMenu.RadioItemIndicator>
+      </span>
+      {children}
+    </BaseMenu.RadioItem>
+  );
+}

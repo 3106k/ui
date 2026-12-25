@@ -6,11 +6,13 @@ export {
 } from "./accordion/Accordion";
 export { Alert, type AlertProps, type AlertTone } from "./alert/Alert";
 export { AppShell, type AppShellProps } from "./app-shell/AppShell";
+export { AppShellCollapseButton, type AppShellCollapseButtonProps } from "./app-shell/AppShellCollapseButton";
 export { AppShellMenuButton, type AppShellMenuButtonProps } from "./app-shell/AppShellMenuButton";
 export { Avatar, type AvatarProps } from "./avatar/Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge/Badge";
 export { Button, type ButtonProps, type ButtonVariant } from "./button/Button";
 export { ButtonLink, type ButtonLinkProps } from "./button/ButtonLink";
+export { IconButton, type IconButtonProps } from "./button/IconButton";
 export {
   Card,
   CardBody,
@@ -49,7 +51,13 @@ export {
   Menu,
   MenuItem,
   type MenuItemProps,
+  MenuLinkItem,
+  type MenuLinkItemProps,
   type MenuProps,
+  MenuRadioGroup,
+  type MenuRadioGroupProps,
+  MenuRadioItem,
+  type MenuRadioItemProps,
   MenuSeparator,
   type MenuSeparatorProps,
 } from "./menu/Menu";

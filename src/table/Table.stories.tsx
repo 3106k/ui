@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { Button } from "../button/Button";
+import { hoverStyle } from "../testing/hoverStyle";
 import { Table, TableBody, TableCaption, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from "./Table";
 
 const keys = [
@@ -96,3 +97,32 @@ export const AriaLabel: Story = {
 
 export const ApiKeysDark: Story = { ...ApiKeys, globals: { theme: "dark" } };
 export const EmptyDark: Story = { ...Empty, globals: { theme: "dark" } };
+
+// 本文の行にホバーで地の色が付く (見出し行は元から同じ色なので変わらない)
+export const RowHover: Story = {
+  render: (args) => (
+    <Table {...args} aria-label="API キー">
+      {head}
+      <TableBody>
+        {keys.map(([name, prefix]) => (
+          <TableRow key={prefix}>
+            <TableCell>{name}</TableCell>
+            <TableCell>{prefix}</TableCell>
+            <TableCell>live</TableCell>
+            <TableCell>2026-03-12</TableCell>
+            <TableCell>2 分前</TableCell>
+            <TableCell>有効</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  play: async ({ canvas }) => {
+    const rows = canvas.getAllByRole("row");
+    const muted = getComputedStyle(rows[0].parentElement as HTMLElement).backgroundColor; // thead は surface-muted
+    const row = rows[1];
+    await expect(muted).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(row).backgroundColor).not.toBe(muted);
+    await expect(hoverStyle(row, "background-color")).toContain("--ui-color-surface-muted");
+  },
+};
