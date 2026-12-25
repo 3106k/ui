@@ -1,6 +1,7 @@
 "use client";
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, JSX, ReactNode } from "react";
+import { AppShellCollapseButton } from "../app-shell/AppShellCollapseButton";
 import { AppShellMenuButton } from "../app-shell/AppShellMenuButton";
 import { cx } from "../cx";
 import { useMessages } from "../i18n/UIProvider";
@@ -12,13 +13,18 @@ export type HeaderProps = {
   children?: ReactNode;
   /** md 未満で出るサイドバー開閉ボタンの名前 (AppShell の中でだけ出る) */
   menuLabel?: string;
+  /** md 以上で、サイドバーを畳むボタンを左端に置く (AppShell の中でだけ出る) */
+  collapsible?: boolean;
+  /** 畳むボタンの名前 */
+  collapseLabel?: string;
 };
 
-export function Header({ breadcrumbs, children, menuLabel }: HeaderProps): JSX.Element {
+export function Header({ breadcrumbs, children, menuLabel, collapsible, collapseLabel }: HeaderProps): JSX.Element {
   return (
     <header className="ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3 ui:border-b ui:border-border ui:bg-surface ui:px-5 ui:py-2">
       <div className="ui:flex ui:items-center ui:gap-3">
         <AppShellMenuButton label={menuLabel} />
+        {collapsible && <AppShellCollapseButton label={collapseLabel} />}
         {breadcrumbs}
       </div>
       <div className="ui:flex ui:items-center ui:gap-2.5">{children}</div>

@@ -5,6 +5,7 @@ import { Button } from "../button/Button";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
 import { PageHeader } from "../page-header/PageHeader";
 import { Sidebar, SidebarGroup, SidebarItem, type SidebarItemProps } from "../sidebar/Sidebar";
+import { hoverStyle } from "../testing/hoverStyle";
 import { AppShell, type AppShellProps } from "./AppShell";
 
 // 画面の骨組みの確認用。実際の利用側は render に TanStack Router の <Link> などを渡す
@@ -480,5 +481,213 @@ export const MobileWidensWhileOpen: Story = {
     } finally {
       window.matchMedia = real;
     }
+  },
+};
+
+// ---- 畳める サイドバー (md 以上) と、項目のアイコン ----
+const icon = (d: string) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d={d} />
+  </svg>
+);
+const home = icon("M3 10.5 12 3l9 7.5V21H3z");
+const key = icon("M15 7a4 4 0 1 1-3.5 6L3 21v-3l2-2h2v-2l2.5-2.5A4 4 0 0 1 15 7z");
+const log = icon("M4 5h16M4 12h16M4 19h10");
+
+function IconScreen(props: Pick<AppShellProps, "collapsed" | "onCollapsedChange" | "open" | "onOpenChange">) {
+  return (
+    <AppShell
+      {...props}
+      sidebar={
+        <Sidebar brand="microgram" footer="組織: 開発チーム">
+          <SidebarGroup>
+            <SidebarItem href="#keys" icon={home}>
+              ダッシュボード
+            </SidebarItem>
+          </SidebarGroup>
+          <SidebarGroup label="開発者">
+            <SidebarItem href="#keys" icon={key} current>
+              API キー
+            </SidebarItem>
+            <SidebarItem href="#keys" icon={log}>
+              ログ
+            </SidebarItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+      header={
+        <Header
+          collapsible
+          breadcrumbs={
+            <Breadcrumbs>
+              <BreadcrumbsItem current>API キー</BreadcrumbsItem>
+            </Breadcrumbs>
+          }
+        />
+      }
+    >
+      <PageHeader title="API キー" />
+    </AppShell>
+  );
+}
+
+const sidebarWidth = (canvas: Ctx["canvas"]) =>
+  (canvas.getByRole("navigation", { name: "メイン" }).closest("[id]") as HTMLElement).getBoundingClientRect().width;
+
+// 項目のアイコン: 既定は muted、ホバーと選択中は文字と同じ色
+export const ItemIcons: Story = {
+  render: () => <IconScreen />,
+  play: async ({ canvas }) => {
+    const nav = within(canvas.getByRole("navigation", { name: "メイン" }));
+    const probe = document.createElement("span");
+    probe.className = "ui:text-muted";
+    canvas.getByRole("main").append(probe);
+    const muted = getComputedStyle(probe).color;
+    probe.remove();
+    const svgOf = (name: string) => nav.getByRole("link", { name }).querySelector("svg") as SVGElement;
+    await expect(getComputedStyle(svgOf("ログ")).color).toBe(muted);
+    // ホバー (:hover は合成イベントでは成立しない): アイコンを包む span がグループのホバーで foreground になる
+    await expect(hoverStyle(svgOf("ログ").parentElement as Element, "color")).toContain("--ui-color-foreground");
+    const current = nav.getByRole("link", { name: "API キー" });
+    await expect(getComputedStyle(svgOf("API キー")).color).toBe(getComputedStyle(current).color);
+    await expect(getComputedStyle(svgOf("API キー")).color).not.toBe(muted);
+  },
+};
+
+// グループ見出し: 項目の太字と見分けられるよう、太字にしない。右に細い線が伸びる
+export const GroupHeading: Story = {
+  render: () => <IconScreen />,
+  play: async ({ canvas }) => {
+    const nav = within(canvas.getByRole("navigation", { name: "メイン" }));
+    const heading = nav.getByText("開発者").closest("p") as HTMLElement;
+    await expect(Number(getComputedStyle(heading).fontWeight)).toBeLessThan(600);
+    await expect(getComputedStyle(heading, "::after").content).not.toBe("none");
+    // 見出しは今までどおりリストの名前になる
+    await expect(nav.getByRole("list", { name: "開発者" })).toBeInTheDocument();
+  },
+};
+
+export const ItemIconsDark: Story = { globals: { theme: "dark" }, render: () => <IconScreen /> };
+
+// 畳んだ状態: 細い列にアイコンだけ。項目名は a11y の名前に残り、ホバー・フォーカスで Tooltip に出る
+export const Collapsed: Story = {
+  render: () => <IconScreen collapsed />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(sidebarWidth(canvas)).toBe(57);
+    const nav = within(canvas.getByRole("navigation", { name: "メイン" }));
+    const link = nav.getByRole("link", { name: "ログ" });
+    // 文字は見えない (a11y の名前としては残る)
+    await expect(link.getBoundingClientRect().width).toBe(32);
+    await expect(nav.getByRole("list", { name: "開発者" })).toBeInTheDocument();
+    await expect(canvas.queryByText("組織: 開発チーム")).toBeNull();
+    const toggle = canvas.getByRole("button", { name: "サイドバーの開閉" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await userEvent.hover(link);
+    const tip = await screen.findByText("ログ", { selector: "[data-side]" });
+    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
+  },
+};
+
+export const CollapsedDark: Story = {
+  globals: { theme: "dark" },
+  render: () => <IconScreen collapsed />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.hover(
+      within(canvas.getByRole("navigation", { name: "メイン" })).getByRole("link", { name: "ログ" }),
+    );
+    const tip = await screen.findByText("ログ", { selector: "[data-side]" });
+    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
+  },
+};
+
+// Header のボタンで開閉する (非制御)。aria-expanded が追従し、広げると Tooltip は出ない
+export const ToggleCollapse: Story = {
+  render: () => <IconScreen />,
+  play: async ({ canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "サイドバーの開閉" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toHaveAttribute(
+      "aria-controls",
+      canvas.getByRole("navigation", { name: "メイン" }).closest("[id]")?.id ?? "",
+    );
+    await expect(sidebarWidth(canvas)).toBe(256);
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(sidebarWidth(canvas)).toBe(57);
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(sidebarWidth(canvas)).toBe(256);
+  },
+};
+
+function ControlledCollapse() {
+  const [collapsed, setCollapsed] = useState(true);
+  return (
+    <>
+      <IconScreen collapsed={collapsed} onCollapsedChange={setCollapsed} />
+      <output className="ui:fixed ui:right-2 ui:bottom-2">{collapsed ? "畳んでいる" : "広げている"}</output>
+    </>
+  );
+}
+
+// collapsed / onCollapsedChange で外から持てる
+export const ControlledCollapsed: Story = {
+  render: () => <ControlledCollapse />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(sidebarWidth(canvas)).toBe(57);
+    await userEvent.click(canvas.getByRole("button", { name: "サイドバーの開閉" }));
+    await expect(screen.getByText("広げている")).toBeInTheDocument();
+    await expect(sidebarWidth(canvas)).toBe(256);
+  },
+};
+
+// 狭い幅では畳む状態に関係なく、ドロワーは項目名つきで開き、畳むボタンは出ない
+export const MobileIgnoresCollapsed: Story = {
+  globals: mobile,
+  render: () => <IconScreen collapsed />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.queryByRole("button", { name: "サイドバーの開閉" })).toBeNull();
+    const { drawer } = await openDrawer({ canvas, userEvent });
+    const link = within(drawer).getByRole("link", { name: "ログ" });
+    await expect(link.getBoundingClientRect().width).toBeGreaterThan(100);
+    await expect(within(drawer).getByText("ログ")).toBeVisible();
+  },
+};
+
+// 畳んだサイドバーで icon の無い項目: 32px に収まるよう名前を省略 (truncate) し、Tooltip で全文を出す
+export const CollapsedWithoutIcon: Story = {
+  render: () => (
+    <AppShell
+      collapsed
+      sidebar={
+        <Sidebar>
+          <SidebarGroup>
+            <SidebarItem href="#keys">ダッシュボードの設定</SidebarItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+      header={<Header collapsible />}
+    >
+      <PageHeader title="設定" />
+    </AppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = within(canvas.getByRole("navigation", { name: "メイン" })).getByRole("link", {
+      name: "ダッシュボードの設定",
+    });
+    await expect(getComputedStyle(link.firstElementChild as Element).textOverflow).toBe("ellipsis");
+    await userEvent.hover(link);
+    const tip = await screen.findByText("ダッシュボードの設定", { selector: "[data-side]" });
+    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
   },
 };

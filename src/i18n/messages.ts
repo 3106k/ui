@@ -1,7 +1,7 @@
 /** 部品に埋め込まれた文言 (読み上げ用の名前・ボタン名・既定の表示文)。部品ごとにまとめる */
 export type UIMessages = {
   alert: { info: string; success: string; warning: string; danger: string };
-  appShell: { drawer: string; openMenu: string };
+  appShell: { drawer: string; openMenu: string; toggleSidebar: string };
   breadcrumbs: { label: string };
   combobox: {
     empty: string;
@@ -32,7 +32,7 @@ export type UIMessagesOverride = { [K in keyof UIMessages]?: Partial<UIMessages[
 
 export const ja: UIMessages = {
   alert: { info: "情報", success: "成功", warning: "注意", danger: "エラー" },
-  appShell: { drawer: "メニュー", openMenu: "メニューを開く" },
+  appShell: { drawer: "メニュー", openMenu: "メニューを開く", toggleSidebar: "サイドバーの開閉" },
   breadcrumbs: { label: "パンくず" },
   combobox: { empty: "該当する候補がありません", trigger: "{label}の候補を開く", triggerUnlabeled: "候補を開く" },
   copyField: {
@@ -52,7 +52,7 @@ export const ja: UIMessages = {
 
 export const en: UIMessages = {
   alert: { info: "Information", success: "Success", warning: "Warning", danger: "Error" },
-  appShell: { drawer: "Menu", openMenu: "Open menu" },
+  appShell: { drawer: "Menu", openMenu: "Open menu", toggleSidebar: "Toggle sidebar" },
   breadcrumbs: { label: "Breadcrumb" },
   combobox: { empty: "No matching options", trigger: "Show options for {label}", triggerUnlabeled: "Show options" },
   copyField: { copy: "Copy", copyLabeled: "Copy {label}", copied: "Copied", failed: "Could not copy" },

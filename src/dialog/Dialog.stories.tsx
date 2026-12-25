@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { Dialog, DialogClose } from "./Dialog";
@@ -59,5 +60,39 @@ export const ConfirmDark: Story = {
   globals: { theme: "dark" },
   play: async ({ canvas, userEvent }) => {
     await openAndSettle(canvas, userEvent);
+  },
+};
+
+// trigger なし: open / onOpenChange だけで開閉する (メニュー項目などの別の場所から開く)
+function Controlled() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>外から開く</Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="外から開いた確認"
+        footer={<DialogClose render={<Button variant="secondary" />}>閉じる</DialogClose>}
+      />
+    </>
+  );
+}
+
+export const WithoutTrigger: Story = {
+  render: () => <Controlled />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(screen.queryByRole("dialog")).toBeNull();
+    const opener = canvas.getByRole("button", { name: "外から開く" });
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole("dialog", { name: "外から開いた確認" });
+    await waitFor(() => {
+      expect(dialog).not.toHaveAttribute("data-starting-style");
+      expect(getComputedStyle(dialog).opacity).toBe("1");
+    });
+    // 開く元の要素は dialog 側の trigger ではないので、閉じるとフォーカスは元の要素に戻る
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(opener).toHaveFocus());
   },
 };

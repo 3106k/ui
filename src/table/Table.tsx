@@ -79,7 +79,8 @@ export function TableBody({ className, ...props }: TableBodyProps): JSX.Element 
 
 export type TableRowProps = ComponentProps<"tr">;
 export function TableRow({ className, ...props }: TableRowProps): JSX.Element {
-  return <tr {...props} className={cx("ui:border-b ui:border-border", className)} />;
+  // ホバーの地の色は surface-muted。見出し行 (thead も surface-muted) は見た目が変わらない
+  return <tr {...props} className={cx("ui:border-b ui:border-border ui:hover:bg-surface-muted", className)} />;
 }
 
 /** 見出しセル (th)。scope は既定で col。行見出しは scope="row" を渡す */
