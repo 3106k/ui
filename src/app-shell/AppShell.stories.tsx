@@ -663,3 +663,31 @@ export const MobileIgnoresCollapsed: Story = {
     await expect(within(drawer).getByText("ログ")).toBeVisible();
   },
 };
+
+// 畳んだサイドバーで icon の無い項目: 32px に収まるよう名前を省略 (truncate) し、Tooltip で全文を出す
+export const CollapsedWithoutIcon: Story = {
+  render: () => (
+    <AppShell
+      collapsed
+      sidebar={
+        <Sidebar>
+          <SidebarGroup>
+            <SidebarItem href="#keys">ダッシュボードの設定</SidebarItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+      header={<Header collapsible />}
+    >
+      <PageHeader title="設定" />
+    </AppShell>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const link = within(canvas.getByRole("navigation", { name: "メイン" })).getByRole("link", {
+      name: "ダッシュボードの設定",
+    });
+    await expect(getComputedStyle(link.firstElementChild as Element).textOverflow).toBe("ellipsis");
+    await userEvent.hover(link);
+    const tip = await screen.findByText("ダッシュボードの設定", { selector: "[data-side]" });
+    await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
+  },
+};

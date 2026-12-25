@@ -11,3 +11,4 @@ micro-dp の画面の置き換えで要る、ナビと一覧まわりの部品�
 - `Menu` に選択中の項目 `MenuRadioGroup` / `MenuRadioItem` を追加 (選ぶと閉じる)。`MenuLinkItem` を index から export
 - `Dialog` の `trigger` を省略可能に。`open` / `onOpenChange` だけで開閉できる (メニューの項目から確認を開くとき)
 - 見た目の変更 (既存の画面にも効く): `SidebarGroup` の見出しを、項目と同じ字下げの太字から、小さく色を落とし右に細い線を引いた見出しに変更。`TableRow` にホバーの地の色 (`surface-muted`) を追加
+- 畳んだサイドバーで icon の無い `SidebarItem` は、名前を省略 (truncate) して Tooltip に全文を出す

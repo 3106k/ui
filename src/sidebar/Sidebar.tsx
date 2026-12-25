@@ -9,8 +9,7 @@ import { Tooltip } from "../tooltip/Tooltip";
 /**
  * AppShell の中では、md 未満でドロワーが開いている間だけサイドバーが 2 つ描画される (md 以上の列は CSS で隠れるだけ)。
  * 固定の id や、状態を持つ子 (入力中のフォームなど) を入れないこと。
- */
-/**
+ *
  * <AppShell collapsed> では、md 以上で 56px の細い列に畳まれる (ドロワーは畳まれない)。
  * 畳むと brand は先頭の要素ぶんだけ (ロゴを先頭に置く)、footer とグループ見出しの文字は隠れ、項目は icon だけになり名前は Tooltip に出る。
  */
@@ -103,7 +102,7 @@ export function SidebarItem({
   ...props
 }: SidebarItemProps): JSX.Element {
   const collapsed = useContext(SidebarCollapsedContext);
-  // 畳んで、アイコンがあるときだけ名前を隠す (アイコンが無いと何も見えなくなる)
+  // 畳むと名前は Tooltip に出す。icon があれば名前は隠し、無ければ (隠すと何も見えない) 省略して (truncate) 32px に収める
   const hideLabel = collapsed && !!icon;
   // ドロワーの中なら、選択 (リンク遷移) で閉じる
   const closeDrawer = useContext(DrawerCloseContext);
@@ -130,7 +129,7 @@ export function SidebarItem({
           <span className={hideLabel ? "ui:sr-only" : "ui:min-w-0 ui:truncate"}>{children}</span>
         </>
       ) : (
-        children
+        <span className="ui:min-w-0 ui:truncate">{children}</span>
       ),
       className: cx(
         "ui:group/item ui:flex ui:h-8 ui:items-center ui:rounded-control ui:text-foreground ui:no-underline ui:hover:bg-surface-muted",
@@ -141,5 +140,5 @@ export function SidebarItem({
       ),
     },
   });
-  return <li>{hideLabel ? <Tooltip trigger={link} content={children} side="right" /> : link}</li>;
+  return <li>{collapsed ? <Tooltip trigger={link} content={children} side="right" /> : link}</li>;
 }

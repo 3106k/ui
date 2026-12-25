@@ -110,8 +110,8 @@ function TenantMenu({ onValueChange }: { onValueChange?: (v: string) => void }) 
       <MenuRadioGroup
         value={tenant}
         onValueChange={(v) => {
-          setTenant(v as string);
-          onValueChange?.(v as string);
+          setTenant(v);
+          onValueChange?.(v);
         }}
       >
         <MenuRadioItem value="dev">開発</MenuRadioItem>
@@ -121,6 +121,18 @@ function TenantMenu({ onValueChange }: { onValueChange?: (v: string) => void }) 
     </Menu>
   );
 }
+
+// Base UI の props (render など) は出さない。型の検査 (pnpm typecheck): 下の @ts-expect-error が効かなくなったら Base UI が露出している
+export const RadioGroupHidesBaseUi: Story = {
+  render: () => (
+    <Menu trigger={<Button>開く</Button>}>
+      {/* @ts-expect-error: render は MenuRadioGroup の props に無い */}
+      <MenuRadioGroup render={<div />} value="a">
+        <MenuRadioItem value="a">A</MenuRadioItem>
+      </MenuRadioGroup>
+    </Menu>
+  ),
+};
 
 export const SelectedItem: Story = {
   render: () => <TenantMenu />,

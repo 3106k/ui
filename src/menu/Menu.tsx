@@ -70,9 +70,23 @@ export function MenuSeparator({ className, ...props }: MenuSeparatorProps): JSX.
   );
 }
 
-export type MenuRadioGroupProps = ComponentProps<typeof BaseMenu.RadioGroup>;
+export type MenuRadioGroupProps = {
+  /** 選択中の値 (制御) */
+  value?: string;
+  /** 選択中の初期値 (非制御) */
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** <MenuRadioItem> */
+  children: ReactNode;
+  className?: string;
+};
+
 /** 「選択中」の項目の群。value / onValueChange で選択を持つ。中に <MenuRadioItem> を並べる (テナントやテーマの切り替え) */
-export const MenuRadioGroup: typeof BaseMenu.RadioGroup = BaseMenu.RadioGroup;
+export function MenuRadioGroup({ onValueChange, className, ...props }: MenuRadioGroupProps): JSX.Element {
+  return (
+    <BaseMenu.RadioGroup {...props} onValueChange={(value) => onValueChange?.(value as string)} className={className} />
+  );
+}
 
 export type MenuRadioItemProps = ComponentProps<typeof BaseMenu.RadioItem>;
 
