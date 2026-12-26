@@ -16,6 +16,8 @@ import { Tooltip } from "../tooltip/Tooltip";
 export type SidebarProps = {
   /** 上部のロゴ・製品名 */
   brand?: ReactNode;
+  /** 畳んだとき (57px 幅) の brand の代わり。小さいマーク (アイコン 1 つ) や、アイコンだけの <Menu> の trigger を置く。省略すると brand を先頭の要素ぶんだけ出す */
+  collapsedBrand?: ReactNode;
   /** nav ランドマークの名前 */
   label?: string;
   /** 下部の補足 (組織名など) */
@@ -24,20 +26,24 @@ export type SidebarProps = {
   children: ReactNode;
 };
 
-export function Sidebar({ brand, label, footer, children }: SidebarProps): JSX.Element {
+export function Sidebar({ brand, collapsedBrand, label, footer, children }: SidebarProps): JSX.Element {
   const m = useMessages();
   const collapsed = useContext(SidebarCollapsedContext);
   return (
     <div className="ui:box-border ui:flex ui:h-full ui:flex-col ui:gap-5 ui:overflow-x-hidden ui:overflow-y-auto ui:border-r ui:border-border ui:bg-sidebar ui:px-3 ui:py-4">
-      {brand && (
-        <div
-          className={cx(
-            "ui:flex ui:items-center ui:gap-2.5 ui:py-1 ui:text-title ui:font-semibold",
-            collapsed ? "ui:overflow-hidden ui:whitespace-nowrap ui:px-0.5" : "ui:px-2",
-          )}
-        >
-          {brand}
-        </div>
+      {collapsed && collapsedBrand ? (
+        <div className="ui:flex ui:items-center ui:justify-center ui:py-1">{collapsedBrand}</div>
+      ) : (
+        brand && (
+          <div
+            className={cx(
+              "ui:flex ui:items-center ui:gap-2.5 ui:py-1 ui:text-title ui:font-semibold",
+              collapsed ? "ui:overflow-hidden ui:whitespace-nowrap ui:px-0.5" : "ui:px-2",
+            )}
+          >
+            {brand}
+          </div>
+        )
       )}
       <nav
         aria-label={label ?? m.sidebar.label}

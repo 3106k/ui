@@ -2,6 +2,7 @@
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Separator } from "@base-ui/react/separator";
 import type { ComponentProps, JSX, ReactElement, ReactNode } from "react";
+import { Button, type ButtonProps } from "../button/Button";
 import { cx } from "../cx";
 
 export type MenuProps = {
@@ -117,5 +118,65 @@ export function MenuRadioItem({ className, children, ...props }: MenuRadioItemPr
       </span>
       {children}
     </BaseMenu.RadioItem>
+  );
+}
+
+export type MenuGroupProps = {
+  /** <MenuGroupLabel> と、そのまとまりの項目 (<MenuItem> / <MenuRadioGroup>) */
+  children: ReactNode;
+  className?: string;
+};
+
+/** 項目のまとまり。先頭に <MenuGroupLabel> を置くと、その見出しがまとまりの名前になる (role="group") */
+export function MenuGroup({ className, children }: MenuGroupProps): JSX.Element {
+  return <BaseMenu.Group className={className}>{children}</BaseMenu.Group>;
+}
+
+export type MenuGroupLabelProps = {
+  children: ReactNode;
+  className?: string;
+};
+
+/** <MenuGroup> の見出し。小さく muted の文字で、選べない */
+export function MenuGroupLabel({ className, children }: MenuGroupLabelProps): JSX.Element {
+  return (
+    <BaseMenu.GroupLabel className={cx("ui:px-2 ui:py-1 ui:text-caption ui:text-muted", className)}>
+      {children}
+    </BaseMenu.GroupLabel>
+  );
+}
+
+export type MenuTriggerProps = Omit<ButtonProps, "variant" | "loading"> & {
+  /** Button と同じ見た目。"secondary" は枠付き、"ghost" は枠も地もない (ホバーでだけ地が出る) */
+  variant?: "secondary" | "ghost";
+};
+
+/**
+ * <Menu trigger={…}> に渡すボタン。右に ▾ が付く。名前は children (アイコンだけなら aria-label)。
+ * 例: アカウント・テナントの切り替え
+ */
+export function MenuTrigger({ variant = "secondary", className, children, ...props }: MenuTriggerProps): JSX.Element {
+  return (
+    <Button
+      {...props}
+      variant={variant}
+      className={cx("ui:data-popup-open:bg-surface-muted", typeof className === "string" && className)}
+    >
+      {children}
+      <svg
+        aria-hidden="true"
+        width="12"
+        height="12"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="ui:flex-none"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </Button>
   );
 }

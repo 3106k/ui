@@ -3,6 +3,7 @@ import { type ComponentProps, forwardRef, useState } from "react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import { Button } from "../button/Button";
 import { Breadcrumbs, BreadcrumbsItem, Header } from "../header/Header";
+import { Menu, MenuItem, MenuTrigger } from "../menu/Menu";
 import { PageHeader } from "../page-header/PageHeader";
 import { Sidebar, SidebarGroup, SidebarItem, type SidebarItemProps } from "../sidebar/Sidebar";
 import { hoverStyle } from "../testing/hoverStyle";
@@ -541,6 +542,40 @@ function IconScreen(props: Pick<AppShellProps, "collapsed" | "onCollapsedChange"
   );
 }
 
+// 上のテナント切り替え: 広いときは名前付きの trigger、畳んだときはアイコン 1 つ (名前は aria-label)
+function TenantScreen(props: Pick<AppShellProps, "collapsed">) {
+  return (
+    <AppShell
+      {...props}
+      sidebar={
+        <Sidebar
+          brand={
+            <Menu trigger={<MenuTrigger variant="ghost">開発チーム</MenuTrigger>}>
+              <MenuItem>本番</MenuItem>
+            </Menu>
+          }
+          collapsedBrand={
+            <Menu
+              trigger={<MenuTrigger variant="ghost" aria-label="テナント: 開発チーム" className="ui:w-8 ui:px-0" />}
+            >
+              <MenuItem>本番</MenuItem>
+            </Menu>
+          }
+        >
+          <SidebarGroup>
+            <SidebarItem href="#keys" icon={home}>
+              ダッシュボード
+            </SidebarItem>
+          </SidebarGroup>
+        </Sidebar>
+      }
+      header={<Header collapsible />}
+    >
+      <PageHeader title="API キー" />
+    </AppShell>
+  );
+}
+
 const sidebarWidth = (canvas: Ctx["canvas"]) =>
   (canvas.getByRole("navigation", { name: "メイン" }).closest("[id]") as HTMLElement).getBoundingClientRect().width;
 
@@ -689,5 +724,45 @@ export const CollapsedWithoutIcon: Story = {
     await userEvent.hover(link);
     const tip = await screen.findByText("ダッシュボードの設定", { selector: "[data-side]" });
     await waitFor(() => expect(getComputedStyle(tip).opacity).toBe("1"));
+  },
+};
+
+// 畳むと collapsedBrand に切り替わる (広いときの brand は出ない)。幅 57px の中に収まり、キーボードで開ける
+export const CollapsedBrand: Story = {
+  render: () => <TenantScreen />,
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getAllByRole("button", { name: "開発チーム" })[0]).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "テナント: 開発チーム" })).toBeNull();
+    await userEvent.click(canvas.getByRole("button", { name: "サイドバーの開閉" }));
+    await expect(sidebarWidth(canvas)).toBe(57);
+    const mark = canvas.getByRole("button", { name: "テナント: 開発チーム" });
+    await expect(canvas.queryByRole("button", { name: "開発チーム" })).toBeNull();
+    const nav = canvas.getByRole("navigation", { name: "メイン" }).closest("[id]") as HTMLElement;
+    await expect(mark.getBoundingClientRect().right).toBeLessThanOrEqual(nav.getBoundingClientRect().right);
+    mark.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(await screen.findByRole("menuitem", { name: "本番" })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(mark).toHaveFocus());
+  },
+};
+
+export const CollapsedBrandDark: Story = {
+  globals: { theme: "dark" },
+  render: () => <TenantScreen collapsed />,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "テナント: 開発チーム" })).toBeVisible();
+  },
+};
+
+// ドロワー (狭い幅) は畳まれないので、collapsed でも brand のほうが出る
+export const MobileUsesBrand: Story = {
+  globals: mobile,
+  render: () => <TenantScreen collapsed />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "メニューを開く" }));
+    const drawer = await screen.findByRole("dialog");
+    await expect(within(drawer).getByRole("button", { name: "開発チーム" })).toBeVisible();
+    await expect(within(drawer).queryByRole("button", { name: "テナント: 開発チーム" })).toBeNull();
   },
 };

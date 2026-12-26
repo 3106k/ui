@@ -8,6 +8,8 @@ import { Spinner } from "../spinner/Spinner";
 const variants = {
   primary: "ui:border-0 ui:border-solid ui:bg-primary ui:text-primary-foreground ui:hover:opacity-90",
   secondary: "ui:border ui:border-solid ui:border-border ui:bg-surface ui:text-foreground ui:hover:bg-surface-muted",
+  // 枠も地もなく、ホバーでだけ地が出る。サイドバーやヘッダーに置く、控えめな操作 (アカウント・テナントの切り替え) 向け
+  ghost: "ui:border-0 ui:border-solid ui:bg-transparent ui:text-foreground ui:hover:bg-surface-muted",
   danger: "ui:border-0 ui:border-solid ui:bg-danger ui:text-danger-foreground ui:hover:opacity-90",
 } as const;
 

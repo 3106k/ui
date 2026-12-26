@@ -37,6 +37,9 @@ export const AllDark: Story = {
       <Button {...args} variant="secondary">
         キャンセル
       </Button>
+      <Button {...args} variant="ghost">
+        一覧へ戻る
+      </Button>
       <Button {...args} variant="danger">
         削除
       </Button>
@@ -50,6 +53,7 @@ export const NoUaBorder: Story = {
     <div style={{ display: "flex", gap: 8 }}>
       <Button variant="primary">保存</Button>
       <Button variant="secondary">キャンセル</Button>
+      <Button variant="ghost">一覧へ戻る</Button>
       <Button variant="danger">削除</Button>
     </div>
   ),
@@ -57,6 +61,7 @@ export const NoUaBorder: Story = {
     for (const [name, width] of [
       ["保存", "0px"],
       ["キャンセル", "1px"],
+      ["一覧へ戻る", "0px"],
       ["削除", "0px"],
     ] as const) {
       const style = getComputedStyle(canvas.getByRole("button", { name }));
@@ -75,6 +80,9 @@ export const AsLink: Story = {
       <ButtonLink href="/billing" variant="secondary">
         請求
       </ButtonLink>
+      <ButtonLink href="/keys" variant="ghost">
+        戻る
+      </ButtonLink>
       <Button variant="secondary">ボタン</Button>
       <ButtonLink render={<a href="/custom" />} variant="danger">
         差し替え
@@ -82,14 +90,14 @@ export const AsLink: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole("button", { name: /キー一覧へ|請求|差し替え/ })).toBeNull();
+    await expect(canvas.queryByRole("button", { name: /キー一覧へ|請求|戻る|差し替え/ })).toBeNull();
     const link = canvas.getByRole("link", { name: "キー一覧へ" });
     await expect(link).toHaveAttribute("href", "/keys");
     await expect(getComputedStyle(link).textDecorationLine).toBe("none");
     // <a> でも Button と同じ高さ (content-box だと secondary は border 分だけ高くなる)
     const height = canvas.getByRole("button", { name: "ボタン" }).getBoundingClientRect().height;
     await expect(height).toBe(32);
-    for (const name of ["キー一覧へ", "請求", "差し替え"]) {
+    for (const name of ["キー一覧へ", "請求", "戻る", "差し替え"]) {
       await expect(canvas.getByRole("link", { name }).getBoundingClientRect().height).toBe(height);
     }
     await expect(canvas.getByRole("link", { name: "差し替え" })).toHaveAttribute("href", "/custom");

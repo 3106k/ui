@@ -3,7 +3,7 @@ import { useState } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { Dialog, DialogClose, IconButton, MenuLinkItem, MenuRadioGroup, MenuRadioItem } from "../index";
-import { Menu, MenuItem, MenuSeparator } from "./Menu";
+import { Menu, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger } from "./Menu";
 
 // API キー一覧の行の操作メニュー
 const meta: Meta<typeof Menu> = {
@@ -215,3 +215,99 @@ export const OpenDialogFromItem: Story = {
     await expect(canvas.getByText("削除しました")).toBeInTheDocument();
   },
 };
+
+// アカウントメニュー: 見出し付きのまとまり (MenuGroup) を MenuRadioGroup と並べる。見出しは group の名前になる
+const accountMenu = (variant: "secondary" | "ghost") => (
+  <Menu trigger={<MenuTrigger variant={variant}>山田 花子</MenuTrigger>}>
+    <MenuGroup>
+      <MenuGroupLabel>テナント</MenuGroupLabel>
+      <MenuRadioGroup defaultValue="dev">
+        <MenuRadioItem value="dev">開発チーム</MenuRadioItem>
+        <MenuRadioItem value="prod">本番</MenuRadioItem>
+      </MenuRadioGroup>
+    </MenuGroup>
+    <MenuSeparator />
+    <MenuGroup>
+      <MenuGroupLabel>アカウント</MenuGroupLabel>
+      <MenuItem>設定</MenuItem>
+      <MenuItem tone="danger">ログアウト</MenuItem>
+    </MenuGroup>
+  </Menu>
+);
+
+async function openAccount(
+  canvas: Parameters<NonNullable<Story["play"]>>[0]["canvas"],
+  userEvent: Parameters<NonNullable<Story["play"]>>[0]["userEvent"],
+) {
+  const trigger = canvas.getByRole("button", { name: "山田 花子" });
+  trigger.focus();
+  await userEvent.keyboard("{Enter}");
+  const menu = await screen.findByRole("menu");
+  await waitFor(() => {
+    expect(menu).not.toHaveAttribute("data-starting-style");
+    expect(getComputedStyle(menu).opacity).toBe("1");
+  });
+  return { trigger, menu };
+}
+
+export const Groups: Story = {
+  render: () => accountMenu("secondary"),
+  play: async ({ canvas, userEvent }) => {
+    const { trigger } = await openAccount(canvas, userEvent);
+    await expect(screen.getByRole("group", { name: "テナント" })).toBeInTheDocument();
+    await expect(screen.getByRole("group", { name: "アカウント" })).toBeInTheDocument();
+    // 見出しは項目ではない (↓ で飛ばされる)
+    await expect(screen.getAllByRole("menuitem")).toHaveLength(2);
+    await expect(screen.getAllByRole("menuitemradio")).toHaveLength(2);
+    // 見出しは項目 (foreground) より薄い色
+    await expect(getComputedStyle(screen.getByText("アカウント")).color).not.toBe(
+      getComputedStyle(screen.getByRole("menuitem", { name: "設定" })).color,
+    );
+    // キーボード: ↓ で見出しを飛ばして「開発チーム」→「本番」→「設定」
+    await waitFor(() => expect(screen.getByRole("menuitemradio", { name: "開発チーム" })).toHaveFocus());
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "設定" })).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+export const GroupsDark: Story = {
+  globals: { theme: "dark" },
+  render: () => accountMenu("ghost"),
+  play: async ({ canvas, userEvent }) => {
+    await openAccount(canvas, userEvent);
+    await userEvent.keyboard("{End}");
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "ログアウト" })).toHaveFocus());
+  },
+};
+
+// trigger の見た目: secondary は Button と同じ枠付き、ghost は枠も地もない。開いている間は地が出る。どちらも ▾ 付き
+export const TriggerVariants: Story = {
+  render: () => (
+    <div className="ui:flex ui:gap-3">
+      <Menu trigger={<MenuTrigger>枠あり</MenuTrigger>}>
+        <MenuItem>設定</MenuItem>
+      </Menu>
+      <Menu trigger={<MenuTrigger variant="ghost">枠なし</MenuTrigger>}>
+        <MenuItem>設定</MenuItem>
+      </Menu>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const outline = canvas.getByRole("button", { name: "枠あり" });
+    const ghost = canvas.getByRole("button", { name: "枠なし" });
+    await expect(outline).toHaveAttribute("aria-haspopup", "menu");
+    await expect(getComputedStyle(outline).borderTopWidth).toBe("1px");
+    await expect(getComputedStyle(ghost).borderTopWidth).toBe("0px");
+    await expect(getComputedStyle(ghost).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await userEvent.click(ghost);
+    await screen.findByRole("menu");
+    await waitFor(() => expect(getComputedStyle(ghost).backgroundColor).not.toBe("rgba(0, 0, 0, 0)"));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  },
+};
+
+export const TriggerVariantsDark: Story = { ...TriggerVariants, globals: { theme: "dark" } };

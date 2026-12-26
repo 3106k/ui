@@ -49,6 +49,10 @@ export { en, ja, type UIMessages, type UIMessagesOverride } from "./i18n/message
 export { type UILocale, UIProvider, type UIProviderProps } from "./i18n/UIProvider";
 export {
   Menu,
+  MenuGroup,
+  MenuGroupLabel,
+  type MenuGroupLabelProps,
+  type MenuGroupProps,
   MenuItem,
   type MenuItemProps,
   MenuLinkItem,
@@ -60,6 +64,8 @@ export {
   type MenuRadioItemProps,
   MenuSeparator,
   type MenuSeparatorProps,
+  MenuTrigger,
+  type MenuTriggerProps,
 } from "./menu/Menu";
 export { NumberField, type NumberFieldProps } from "./number-field/NumberField";
 export { PageHeader, type PageHeaderProps } from "./page-header/PageHeader";
