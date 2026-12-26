@@ -98,7 +98,20 @@ export const HiddenLabel: Story = {
     const rect = canvas.getByText("本番サーバー の使用量").getBoundingClientRect();
     await expect(rect.width).toBeLessThanOrEqual(1);
     await expect(rect.height).toBeLessThanOrEqual(1);
-    await expect(canvas.getByText("40%")).toBeVisible();
+    // 値は右端に寄る
+    const value = canvas.getByText("40%").getBoundingClientRect();
+    const root = bar.getBoundingClientRect();
+    await expect(Math.round(value.right)).toBe(Math.round(root.right));
+  },
+};
+
+// 値も出さないときは行を作らず、トラックの上に余白が残らない
+export const HiddenLabelNoValue: Story = {
+  args: { label: "本番サーバー の使用量", value: 40, hideLabel: true, showValue: false },
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "本番サーバー の使用量" });
+    const track = bar.querySelector("[data-value], div:last-child") as HTMLElement;
+    await expect(Math.round(track.getBoundingClientRect().top)).toBe(Math.round(bar.getBoundingClientRect().top));
   },
 };
 

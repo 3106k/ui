@@ -80,8 +80,10 @@ export function TableBody({ className, ...props }: TableBodyProps): JSX.Element 
 export type TableRowProps = ComponentProps<"tr">;
 export function TableRow({ className, ...props }: TableRowProps): JSX.Element {
   // ホバーの地の色は surface-muted。見出し行 (thead も surface-muted) は見た目が変わらない
-  // group: 右端に固定したセル (sticky="end") が行のホバーの地を追う
-  return <tr {...props} className={cx("ui:group ui:border-b ui:border-border ui:hover:bg-surface-muted", className)} />;
+  // group/row: 右端に固定したセル (sticky="end") が行のホバーの地を追う
+  return (
+    <tr {...props} className={cx("ui:group/row ui:border-b ui:border-border ui:hover:bg-surface-muted", className)} />
+  );
 }
 
 // 横スクロールしても右端に残す。重なった中身が透けないよう不透明な地を持つ (見出し行は surface-muted、本文の行は surface でホバーは行と同じ surface-muted)。
@@ -116,7 +118,7 @@ export function TableCell({ className, sticky, ...props }: TableCellProps): JSX.
       {...props}
       className={cx(
         "ui:px-3 ui:py-[7px] ui:whitespace-nowrap",
-        sticky === "end" && cx(stickyEnd, "ui:bg-surface ui:group-hover:bg-surface-muted"),
+        sticky === "end" && cx(stickyEnd, "ui:bg-surface ui:group-hover/row:bg-surface-muted"),
         className,
       )}
     />
