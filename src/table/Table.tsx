@@ -80,27 +80,47 @@ export function TableBody({ className, ...props }: TableBodyProps): JSX.Element 
 export type TableRowProps = ComponentProps<"tr">;
 export function TableRow({ className, ...props }: TableRowProps): JSX.Element {
   // ホバーの地の色は surface-muted。見出し行 (thead も surface-muted) は見た目が変わらない
-  return <tr {...props} className={cx("ui:border-b ui:border-border ui:hover:bg-surface-muted", className)} />;
+  // group: 右端に固定したセル (sticky="end") が行のホバーの地を追う
+  return <tr {...props} className={cx("ui:group ui:border-b ui:border-border ui:hover:bg-surface-muted", className)} />;
 }
 
+// 横スクロールしても右端に残す。重なった中身が透けないよう不透明な地を持つ (見出し行は surface-muted、本文の行は surface でホバーは行と同じ surface-muted)。
+// 左の縁は border 色の 1px の影 (border-collapse では sticky セルの枠がスクロールに付いてこないため)
+const stickyEnd = "ui:sticky ui:right-0 ui:shadow-[-1px_0_0_var(--ui-color-border)]";
+
+export type TableStickyProps = {
+  /** "end" で、横スクロールしても右端に残す (最後の列の操作メニューなど)。最後の列の見出しと各行のセルの両方に付ける */
+  sticky?: "end";
+};
+
 /** 見出しセル (th)。scope は既定で col。行見出しは scope="row" を渡す */
-export type TableHeadProps = ComponentProps<"th">;
-export function TableHead({ className, scope = "col", ...props }: TableHeadProps): JSX.Element {
+export type TableHeadProps = ComponentProps<"th"> & TableStickyProps;
+export function TableHead({ className, scope = "col", sticky, ...props }: TableHeadProps): JSX.Element {
   return (
     <th
       {...props}
       scope={scope}
       className={cx(
         "ui:px-3 ui:py-[7px] ui:text-left ui:text-caption ui:font-semibold ui:whitespace-nowrap ui:text-muted",
+        sticky === "end" && cx(stickyEnd, "ui:bg-surface-muted"),
         className,
       )}
     />
   );
 }
 
-export type TableCellProps = ComponentProps<"td">;
-export function TableCell({ className, ...props }: TableCellProps): JSX.Element {
-  return <td {...props} className={cx("ui:px-3 ui:py-[7px] ui:whitespace-nowrap", className)} />;
+export type TableCellProps = ComponentProps<"td"> & TableStickyProps;
+export function TableCell({ className, sticky, ...props }: TableCellProps): JSX.Element {
+  return (
+    <td
+      {...props}
+      className={cx(
+        "ui:px-3 ui:py-[7px] ui:whitespace-nowrap",
+        sticky === "end" && cx(stickyEnd, "ui:bg-surface ui:group-hover:bg-surface-muted"),
+        className,
+      )}
+    />
+  );
 }
 
 /** 行が 0 件のときの表示。<TableBody> の中に置く。action にボタンなどを渡す */

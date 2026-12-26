@@ -87,3 +87,19 @@ export const MeterValueText: Story = {
 };
 
 export const MeterValueTextDark: Story = { ...MeterValueText, globals: { theme: "dark" } };
+
+// hideLabel: 見た目からは label を隠し (表のセルなど)、読み上げの名前には残す
+export const HiddenLabel: Story = {
+  args: { label: "本番サーバー の使用量", value: 40, hideLabel: true },
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "本番サーバー の使用量" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "40");
+    // 見えないが DOM には残り、1px 四方に畳まれている
+    const rect = canvas.getByText("本番サーバー の使用量").getBoundingClientRect();
+    await expect(rect.width).toBeLessThanOrEqual(1);
+    await expect(rect.height).toBeLessThanOrEqual(1);
+    await expect(canvas.getByText("40%")).toBeVisible();
+  },
+};
+
+export const HiddenLabelDark: Story = { ...HiddenLabel, globals: { theme: "dark" } };

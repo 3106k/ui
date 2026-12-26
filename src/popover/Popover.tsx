@@ -31,7 +31,7 @@ export function Popover({
     <BasePopover.Root open={open} onOpenChange={onOpenChange}>
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner sideOffset={6} className="ui:z-50">
+        <BasePopover.Positioner sideOffset={8} className="ui:z-50">
           <BasePopover.Popup
             className={cx(
               "ui:box-border ui:w-72 ui:rounded-card ui:border ui:border-border ui:bg-surface ui:p-4 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0",

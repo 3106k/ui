@@ -16,6 +16,8 @@ export type ProgressProps = Omit<ComponentProps<typeof BaseProgress.Root>, "chil
   value: number | null;
   /** 値を % などで右に表示する (既定 true)。不定のときは出さない */
   showValue?: boolean;
+  /** label を見た目からは隠す (読み上げには残る)。表のセルなど、見出しが別にあるところで使う */
+  hideLabel?: boolean;
   /** 不定 (value={null}) のときの読み上げ文言 (aria-valuetext)。aria-valuetext を渡せばそちらが優先 */
   indeterminateLabel?: string;
 };
@@ -29,6 +31,7 @@ export function Progress({
   label,
   value,
   showValue = true,
+  hideLabel,
   indeterminateLabel,
   className,
   ...props
@@ -44,8 +47,8 @@ export function Progress({
       value={value}
       className={cx("ui:flex ui:flex-col ui:gap-1.5 ui:font-sans", typeof className === "string" && className)}
     >
-      <div className={row}>
-        <BaseProgress.Label className="ui:font-semibold">{label}</BaseProgress.Label>
+      <div className={cx(row, hideLabel && "ui:justify-end")}>
+        <BaseProgress.Label className={hideLabel ? "ui:sr-only" : "ui:font-semibold"}>{label}</BaseProgress.Label>
         {showValue && value != null && <BaseProgress.Value />}
       </div>
       <BaseProgress.Track className={track}>

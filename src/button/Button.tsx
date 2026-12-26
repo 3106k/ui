@@ -15,10 +15,19 @@ const variants = {
 
 export type ButtonVariant = keyof typeof variants;
 
+// md は 32px (IconButton の md と同じ)、sm は 24px (IconButton の sm と同じ。表の行の中などに置く)
+const sizes = {
+  md: "ui:h-8 ui:px-3.5 ui:text-body",
+  sm: "ui:h-6 ui:px-2.5 ui:text-caption",
+} as const;
+
+export type ButtonSize = keyof typeof sizes;
+
 /** Button と ButtonLink が共有する見た目 */
-export function buttonClass(variant: ButtonVariant, busy = false): string {
+export function buttonClass(variant: ButtonVariant, busy = false, size: ButtonSize = "md"): string {
   return cx(
-    "ui:box-border ui:inline-flex ui:h-8 ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:px-3.5 ui:font-sans ui:text-body ui:font-semibold",
+    "ui:box-border ui:inline-flex ui:items-center ui:justify-center ui:gap-2 ui:rounded-control ui:font-sans ui:font-semibold",
+    sizes[size],
     "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
     // 処理中 (busy) は薄くせず、押せないことはカーソルで示す
     busy ? "ui:relative ui:cursor-progress" : "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
@@ -28,12 +37,15 @@ export function buttonClass(variant: ButtonVariant, busy = false): string {
 
 export type ButtonProps = ComponentProps<typeof BaseButton> & {
   variant?: ButtonVariant;
+  /** md は高さ 32px (既定)、sm は 24px。IconButton の size と同じ高さ */
+  size?: ButtonSize;
   /** 処理中。Spinner を出し、押せなくし (フォーカスは残る)、aria-busy を付ける。幅は変わらない (文字は透明にして場所だけ残す) */
   loading?: boolean;
 };
 
 export function Button({
   variant = "primary",
+  size = "md",
   loading,
   disabled,
   className,
@@ -50,7 +62,7 @@ export function Button({
       aria-busy={busy || props["aria-busy"]}
       className={cx(
         // disabled と重なるときは disabled の見た目
-        buttonClass(variant, busy),
+        buttonClass(variant, busy, size),
         typeof className === "string" && className,
       )}
     >

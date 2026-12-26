@@ -170,3 +170,17 @@ export const Required: Story = {
     await expect(canvas.getByText("*")).toHaveAttribute("aria-hidden", "true");
   },
 };
+
+// ポップアップはフォーカスリング (4px) より外に出る: トリガーと重ならない
+export const GapFromTrigger: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("combobox", { name: "モード" });
+    trigger.focus();
+    await userEvent.keyboard("{Enter}");
+    const popup = (await screen.findByRole("listbox")).parentElement as HTMLElement;
+    await waitFor(() => expect(getComputedStyle(popup).opacity).toBe("1"));
+    const t = trigger.getBoundingClientRect();
+    const p = popup.getBoundingClientRect();
+    await expect(p.top >= t.bottom ? p.top - t.bottom : t.top - p.bottom).toBeGreaterThanOrEqual(8);
+  },
+};

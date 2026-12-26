@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn } from "storybook/test";
 import { Button } from "./Button";
 import { ButtonLink } from "./ButtonLink";
+import { IconButton } from "./IconButton";
 
 const meta: Meta<typeof Button> = {
   component: Button,
@@ -229,3 +230,33 @@ export const SubmitsWhenIdle: Story = {
     await expect(submitted).toBe(3);
   },
 };
+
+// size: md は 32px、sm は 24px (IconButton と同じ)。ButtonLink も同じ
+export const Sizes: Story = {
+  render: () => (
+    <div className="ui:flex ui:items-center ui:gap-2">
+      <Button variant="secondary">md</Button>
+      <Button variant="secondary" size="sm">
+        sm
+      </Button>
+      <ButtonLink href="/a" variant="secondary" size="sm">
+        リンク sm
+      </ButtonLink>
+      <IconButton aria-label="icon sm" size="sm">
+        ⋯
+      </IconButton>
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const h = (el: HTMLElement) => el.getBoundingClientRect().height;
+    await expect(h(canvas.getByRole("button", { name: "md" }))).toBe(32);
+    const sm = canvas.getByRole("button", { name: /^sm$/ });
+    await expect(h(sm)).toBe(24);
+    await expect(h(canvas.getByRole("link", { name: "リンク sm" }))).toBe(24);
+    await expect(h(canvas.getByRole("button", { name: "icon sm" }))).toBe(24);
+    sm.focus();
+    await userEvent.keyboard("{Enter}");
+  },
+};
+
+export const SizesDark: Story = { ...Sizes, globals: { theme: "dark" } };
