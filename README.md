@@ -42,14 +42,14 @@ If your app uses Tailwind v4, import `theme.css` after `styles.css` and use the 
 
 Every color token has a `ui-` name (use it with `text-`, `bg-`, `border-`, `fill-`, `stroke-`, `ring-`, … as usual):
 
-| Group | Names (`ui-…`) |
-|---|---|
-| Text | `foreground`, `muted`, `primary-foreground`, `danger-foreground` |
-| Surface | `background`, `surface`, `surface-muted`, `sidebar`, `scrim` |
-| Border | `border` (e.g. `border-ui-border`, `divide-ui-border`) |
-| Primary | `primary`, `primary-subtle` |
-| Status | `danger`, `danger-subtle`, `success`, `success-subtle`, `warning`, `warning-subtle`, `info`, `info-subtle` |
-| Chart | `chart-1` … `chart-5` (1 darkest in light mode) |
+| Group   | Names (`ui-…`)                                                                                             |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| Text    | `foreground`, `muted`, `primary-foreground`, `danger-foreground`                                           |
+| Surface | `background`, `surface`, `surface-muted`, `sidebar`, `scrim`                                               |
+| Border  | `border` (e.g. `border-ui-border`, `divide-ui-border`)                                                     |
+| Primary | `primary`, `primary-subtle`                                                                                |
+| Status  | `danger`, `danger-subtle`, `success`, `success-subtle`, `warning`, `warning-subtle`, `info`, `info-subtle` |
+| Chart   | `chart-1` … `chart-5` (1 darkest in light mode)                                                            |
 
 Fonts: `font-ui-sans`, `font-ui-mono`. Spacing, radius and text sizes are not exported; use your own Tailwind scale. `warning` is for icons and backgrounds only, not text.
 
