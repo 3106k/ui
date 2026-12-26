@@ -31,11 +31,10 @@ export function CodeBlock({ children, label, copyLabel, wrap, className }: CodeB
       )}
     >
       <div className="ui:flex ui:items-start ui:gap-2">
-        {/* 横スクロールする領域はキーボードで届くようにする (tabIndex・WCAG 2.1.1)。名前は region (section) で付ける */}
+        {/* 横スクロールする領域 (wrap でないとき) はキーボードで届くようにする (tabIndex・WCAG 2.1.1)。名前は region (section) で付ける */}
         <section
-          aria-label={label ?? messages.codeBlock.code}
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: 横スクロールするコードをキーボードで読めるように
-          tabIndex={0}
+          aria-label={label || messages.codeBlock.code}
+          tabIndex={wrap ? undefined : 0}
           className={cx(
             "ui:min-w-0 ui:flex-1 ui:rounded-control ui:p-1",
             "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-0 ui:focus-visible:outline-primary",

@@ -29,7 +29,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "tsdown && tailwindcss -i src/styles.css -o dist/styles.css --minify && node scripts/build-fonts.mjs && cp src/theme.css dist/theme.css",
+    "build": "tsdown && tailwindcss -i src/styles.css -o dist/styles.css --minify && node scripts/build-fonts.mjs && node -e \"require('node:fs').copyFileSync('src/theme.css','dist/theme.css')\"",
     "check:package": "publint --strict && attw --pack --profile esm-only --exclude-entrypoints ./styles.css ./fonts.css ./theme.css && node scripts/check-use-client.mjs && node scripts/check-fonts.mjs && node scripts/check-theme.mjs",
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",

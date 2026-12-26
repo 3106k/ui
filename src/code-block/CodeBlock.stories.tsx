@@ -85,6 +85,8 @@ export const Wrapped: Story = {
   play: async ({ canvas }) => {
     const code = canvas.getByRole("region", { name: "計測タグ" });
     await expect(code.scrollWidth).toBeLessThanOrEqual(code.clientWidth);
+    // スクロールしないので Tab の止まり先にしない
+    await expect(code).not.toHaveAttribute("tabindex");
   },
 };
 
