@@ -18,7 +18,7 @@ export function Tooltip({ trigger, content, side = "top", className }: TooltipPr
     <BaseTooltip.Root>
       <BaseTooltip.Trigger render={trigger} />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner side={side} sideOffset={6} className="ui:z-50">
+        <BaseTooltip.Positioner side={side} sideOffset={8} className="ui:z-50">
           <BaseTooltip.Popup
             className={cx(
               "ui:max-w-64 ui:rounded-control ui:bg-foreground ui:px-2 ui:py-1 ui:font-sans ui:text-caption ui:text-surface ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0",

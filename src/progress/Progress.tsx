@@ -64,7 +64,7 @@ export function Progress({
           {showValue && value != null && <BaseProgress.Value />}
         </div>
       )}
-      <BaseProgress.Track className={track}>
+      <BaseProgress.Track data-slot="progress-track" className={track}>
         <BaseProgress.Indicator className="ui:block ui:h-full ui:rounded-full ui:bg-primary ui:transition-[width] ui:duration-200 ui:data-indeterminate:w-1/3 ui:data-indeterminate:animate-pulse ui:motion-reduce:transition-none ui:motion-reduce:animate-none" />
       </BaseProgress.Track>
     </BaseProgress.Root>
