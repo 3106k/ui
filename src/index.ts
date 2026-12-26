@@ -121,3 +121,4 @@ export {
 export { TextLink, type TextLinkProps } from "./text-link/TextLink";
 export { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from "./toast/Toast";
 export { Tooltip, type TooltipProps } from "./tooltip/Tooltip";
+export { Tree, TreeGroup, type TreeGroupProps, TreeItem, type TreeItemProps, type TreeProps } from "./tree/Tree";
