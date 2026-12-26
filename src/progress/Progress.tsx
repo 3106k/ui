@@ -7,7 +7,8 @@ import { useIntlLocale, useMessages } from "../i18n/UIProvider";
 
 const track =
   "ui:h-2 ui:w-full ui:overflow-hidden ui:rounded-full ui:bg-surface-muted ui:ring-1 ui:ring-border ui:ring-inset";
-const row = "ui:flex ui:items-baseline ui:justify-between ui:gap-3 ui:text-body ui:text-foreground";
+const rowBase = "ui:flex ui:items-baseline ui:gap-3 ui:text-body ui:text-foreground";
+const row = `${rowBase} ui:justify-between`;
 
 export type ProgressProps = Omit<ComponentProps<typeof BaseProgress.Root>, "children" | "value"> & {
   /** 見出し (進捗バーの名前になる) */
@@ -16,6 +17,8 @@ export type ProgressProps = Omit<ComponentProps<typeof BaseProgress.Root>, "chil
   value: number | null;
   /** 値を % などで右に表示する (既定 true)。不定のときは出さない */
   showValue?: boolean;
+  /** label を見た目からは隠す (読み上げには残る)。表のセルなど、見出しが別にあるところで使う */
+  hideLabel?: boolean;
   /** 不定 (value={null}) のときの読み上げ文言 (aria-valuetext)。aria-valuetext を渡せばそちらが優先 */
   indeterminateLabel?: string;
 };
@@ -29,6 +32,7 @@ export function Progress({
   label,
   value,
   showValue = true,
+  hideLabel,
   indeterminateLabel,
   className,
   ...props
@@ -44,11 +48,23 @@ export function Progress({
       value={value}
       className={cx("ui:flex ui:flex-col ui:gap-1.5 ui:font-sans", typeof className === "string" && className)}
     >
-      <div className={row}>
-        <BaseProgress.Label className="ui:font-semibold">{label}</BaseProgress.Label>
-        {showValue && value != null && <BaseProgress.Value />}
-      </div>
-      <BaseProgress.Track className={track}>
+      {hideLabel ? (
+        <>
+          {/* 読み上げ用の名前。見える値があるときだけ行を作る (空の行だと gap の余白が残る) */}
+          <BaseProgress.Label className="ui:sr-only">{label}</BaseProgress.Label>
+          {showValue && value != null && (
+            <div className={`${rowBase} ui:justify-end`}>
+              <BaseProgress.Value />
+            </div>
+          )}
+        </>
+      ) : (
+        <div className={row}>
+          <BaseProgress.Label className="ui:font-semibold">{label}</BaseProgress.Label>
+          {showValue && value != null && <BaseProgress.Value />}
+        </div>
+      )}
+      <BaseProgress.Track data-slot="progress-track" className={track}>
         <BaseProgress.Indicator className="ui:block ui:h-full ui:rounded-full ui:bg-primary ui:transition-[width] ui:duration-200 ui:data-indeterminate:w-1/3 ui:data-indeterminate:animate-pulse ui:motion-reduce:transition-none ui:motion-reduce:animate-none" />
       </BaseProgress.Track>
     </BaseProgress.Root>

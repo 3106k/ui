@@ -126,3 +126,69 @@ export const RowHover: Story = {
     await expect(hoverStyle(row, "background-color")).toContain("--ui-color-surface-muted");
   },
 };
+
+// 狭い幅で横スクロールしても、最後の列 (操作) は右端に残る。地は不透明で、行のホバーに追従する
+const StickyTable = (props: { label: string }) => (
+  <div className="ui:w-72">
+    <Table aria-label={props.label}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>名前</TableHead>
+          <TableHead>prefix</TableHead>
+          <TableHead>モード</TableHead>
+          <TableHead>作成日</TableHead>
+          <TableHead>最終使用</TableHead>
+          <TableHead sticky="end">
+            <span className="ui:sr-only">操作</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {keys.map(([name, prefix]) => (
+          <TableRow key={prefix}>
+            <TableCell>{name}</TableCell>
+            <TableCell>{prefix}</TableCell>
+            <TableCell>live</TableCell>
+            <TableCell>2026-03-12</TableCell>
+            <TableCell>2 分前</TableCell>
+            <TableCell sticky="end">
+              <Button variant="secondary" size="sm" aria-label={`${name} の操作`}>
+                ⋯
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  </div>
+);
+
+export const StickyLastColumn: Story = {
+  render: () => <StickyTable label="API キー" />,
+  play: async ({ canvas }) => {
+    const scroller = canvas.getByRole("region", { name: "API キー" });
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    scroller.scrollLeft = scroller.scrollWidth;
+    const button = canvas.getByRole("button", { name: "本番サーバー の操作" });
+    const cell = button.closest("td") as HTMLElement;
+    // 右端までスクロールしても、そうでなくても、セルは外枠の右端に重なる
+    scroller.scrollLeft = 0;
+    await expect(Math.round(cell.getBoundingClientRect().right)).toBe(
+      Math.round(scroller.getBoundingClientRect().right - scroller.clientLeft),
+    );
+    // 不透明な地 (重なった中身が透けない)。見出し行は surface-muted、本文は surface
+    await expect(getComputedStyle(cell).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    const th = canvas.getAllByRole("columnheader").at(-1) as HTMLElement;
+    await expect(getComputedStyle(th).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(Math.round(th.getBoundingClientRect().right)).toBe(
+      Math.round(scroller.getBoundingClientRect().right - scroller.clientLeft),
+    );
+    // ホバーの地は行と同じ surface-muted
+    await expect(hoverStyle(cell, "background-color")).toContain("--ui-color-surface-muted");
+    // キーボードでも届く
+    button.focus();
+    await expect(button).toHaveFocus();
+  },
+};
+
+export const StickyLastColumnDark: Story = { ...StickyLastColumn, globals: { theme: "dark" } };

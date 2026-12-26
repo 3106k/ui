@@ -311,3 +311,63 @@ export const TriggerVariants: Story = {
 };
 
 export const TriggerVariantsDark: Story = { ...TriggerVariants, globals: { theme: "dark" } };
+
+// マウスで開いても、Escape・項目の選択で閉じたらフォーカスは開いたボタンに戻る
+export const ReturnFocusAfterClose: Story = {
+  render: () => accountMenu("ghost"),
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "山田 花子" });
+    await userEvent.click(trigger);
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    // 項目を選んで閉じる (クリックとキーボードの Enter)
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "設定" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{End}{Enter}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+function ControlledRowMenu() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Menu open={open} onOpenChange={setOpen} trigger={<IconButton aria-label="行の操作">⋯</IconButton>}>
+      <MenuItem>コピー</MenuItem>
+      <MenuItem tone="danger">削除</MenuItem>
+    </Menu>
+  );
+}
+export const ReturnFocusControlled: Story = {
+  render: () => <ControlledRowMenu />,
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole("button", { name: "行の操作" });
+    await userEvent.click(trigger);
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.click(trigger);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "コピー" }));
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+// ポップアップはフォーカスリング (4px) より外に出る: 開いたボタンと重ならない
+export const GapFromTrigger: Story = {
+  render: () => <div className="ui:pt-4">{accountMenu("secondary")}</div>,
+  play: async ({ canvas, userEvent }) => {
+    const { trigger, menu } = await openAccount(canvas, userEvent);
+    const t = trigger.getBoundingClientRect();
+    const m = menu.getBoundingClientRect();
+    const gap = m.top >= t.bottom ? m.top - t.bottom : t.top - m.bottom;
+    await expect(gap).toBeGreaterThanOrEqual(8);
+  },
+};

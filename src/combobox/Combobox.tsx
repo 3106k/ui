@@ -86,7 +86,7 @@ export function Combobox({
           </BaseCombobox.Trigger>
         </div>
         <BaseCombobox.Portal>
-          <BaseCombobox.Positioner sideOffset={4} className="ui:z-50">
+          <BaseCombobox.Positioner sideOffset={8} className="ui:z-50">
             <BaseCombobox.Popup className="ui:box-border ui:max-h-72 ui:min-w-(--anchor-width) ui:overflow-y-auto ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0">
               <BaseCombobox.Empty className="ui:px-2 ui:py-1.5 ui:text-muted ui:empty:p-0">
                 {emptyText ?? m.empty}

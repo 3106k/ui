@@ -10,7 +10,7 @@ export { AppShellCollapseButton, type AppShellCollapseButtonProps } from "./app-
 export { AppShellMenuButton, type AppShellMenuButtonProps } from "./app-shell/AppShellMenuButton";
 export { Avatar, type AvatarProps } from "./avatar/Avatar";
 export { Badge, type BadgeProps, type BadgeTone } from "./badge/Badge";
-export { Button, type ButtonProps, type ButtonVariant } from "./button/Button";
+export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button/Button";
 export { ButtonLink, type ButtonLinkProps } from "./button/ButtonLink";
 export { IconButton, type IconButtonProps } from "./button/IconButton";
 export {

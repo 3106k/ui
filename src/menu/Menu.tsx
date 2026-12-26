@@ -16,12 +16,13 @@ export type MenuProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
+// sideOffset 8: フォーカスリング (outline 2px + offset 2px = 4px) より外に出す。4 だとリングにポップアップが触れて重なって見える
 export function Menu({ trigger, children, className, open, onOpenChange }: MenuProps): JSX.Element {
   return (
     <BaseMenu.Root open={open} onOpenChange={onOpenChange}>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
-        <BaseMenu.Positioner sideOffset={4} align="end" className="ui:z-50">
+        <BaseMenu.Positioner sideOffset={8} align="end" className="ui:z-50">
           <BaseMenu.Popup
             className={cx(
               "ui:box-border ui:min-w-40 ui:rounded-control ui:border ui:border-border ui:bg-surface ui:p-1 ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-opacity ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0",

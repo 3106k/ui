@@ -87,3 +87,32 @@ export const MeterValueText: Story = {
 };
 
 export const MeterValueTextDark: Story = { ...MeterValueText, globals: { theme: "dark" } };
+
+// hideLabel: 見た目からは label を隠し (表のセルなど)、読み上げの名前には残す
+export const HiddenLabel: Story = {
+  args: { label: "本番サーバー の使用量", value: 40, hideLabel: true },
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "本番サーバー の使用量" });
+    await expect(bar).toHaveAttribute("aria-valuenow", "40");
+    // 見えないが DOM には残り、1px 四方に畳まれている
+    const rect = canvas.getByText("本番サーバー の使用量").getBoundingClientRect();
+    await expect(rect.width).toBeLessThanOrEqual(1);
+    await expect(rect.height).toBeLessThanOrEqual(1);
+    // 値は右端に寄る
+    const value = canvas.getByText("40%").getBoundingClientRect();
+    const root = bar.getBoundingClientRect();
+    await expect(Math.round(value.right)).toBe(Math.round(root.right));
+  },
+};
+
+// 値も出さないときは行を作らず、トラックの上に余白が残らない
+export const HiddenLabelNoValue: Story = {
+  args: { label: "本番サーバー の使用量", value: 40, hideLabel: true, showValue: false },
+  play: async ({ canvas }) => {
+    const bar = canvas.getByRole("progressbar", { name: "本番サーバー の使用量" });
+    const track = bar.querySelector("[data-slot=progress-track]") as HTMLElement;
+    await expect(Math.round(track.getBoundingClientRect().top)).toBe(Math.round(bar.getBoundingClientRect().top));
+  },
+};
+
+export const HiddenLabelDark: Story = { ...HiddenLabel, globals: { theme: "dark" } };
