@@ -67,6 +67,24 @@ import { Button, CodeBlock, EmptyState } from "@microgram/ui";
 
 `CodeBlock` copies like `CopyField` and reuses its text (`messages.copyField`: copy / copied / failed). The code area is focusable so a keyboard user can scroll it. `label` names the code area (default "コード" / "Code", `messages.codeBlock.code`) and the copy button ("Copy {label}"); `copyLabel` overrides the button name.
 
+### Tree
+
+```tsx
+import { Tree, TreeGroup, TreeItem } from "@microgram/ui";
+
+<Tree aria-label="Datasets">
+  <TreeGroup label="Imports" count={2} icon={<FolderIcon />} defaultOpen>
+    <TreeItem href="/datasets/orders" current>
+      orders
+    </TreeItem>
+    <TreeItem render={<Link to="/datasets/users" />}>users</TreeItem>
+    <TreeItem onClick={select}>products</TreeItem>
+  </TreeGroup>
+</Tree>;
+```
+
+A WAI-ARIA tree (`role="tree"`, one tab stop, roving tabindex). `aria-label` is required. `TreeGroup` takes `label`, `count` (right edge), `icon`, and `defaultOpen` or `open` / `onOpenChange`; groups can nest, and closed groups do not render their children. `TreeItem` is a link with `href` or `render`, otherwise a button with `onClick`; `current` marks the selected one (`aria-current="page"`, styled like `SidebarItem`). Keys: ↑ ↓ move, → opens (or moves to the first child), ← closes (or moves to the parent), Home / End, Enter / Space toggle a group or activate an item. No locale messages are used.
+
 ### Fonts
 
 ```tsx
