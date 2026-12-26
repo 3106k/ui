@@ -38,16 +38,24 @@ export function Tree({ className, onKeyDown, onFocus, children, ...props }: Tree
   const ref = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState<string | null>(null);
 
-  // Tab で入れる項目が無い (最初・active の項目が閉じて消えた) ときは先頭を入れる
+  // Tab で入れる項目が無い (最初・active の項目が閉じて消えた・子が後から出た) ときは先頭を入れる。
+  // 子コンポーネントだけが再描画されても Tree の effect は走らないので、DOM の変化も見る
   useEffect(() => {
-    const items = ref.current?.querySelectorAll<HTMLElement>(ITEMS);
-    if (!items?.length) return;
-    if (!Array.from(items).some((el) => el.id === active)) setActive(items[0].id);
-  });
+    const ul = ref.current;
+    if (!ul) return;
+    const sync = () => {
+      const items = ul.querySelectorAll<HTMLElement>(ITEMS);
+      if (items.length) setActive((prev) => (prev && document.getElementById(prev) ? prev : items[0].id));
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(ul, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   const move = (e: KeyboardEvent<HTMLUListElement>) => {
     const el = e.target as HTMLElement;
-    if (el.getAttribute("role") !== "treeitem" || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (el.getAttribute("role") !== "treeitem" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const items = Array.from(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? []);
     const i = items.indexOf(el);
     const expanded = el.getAttribute("aria-expanded");
@@ -67,7 +75,8 @@ export function Tree({ className, onKeyDown, onFocus, children, ...props }: Tree
         break;
       case "ArrowRight":
         if (expanded === "false") el.click();
-        else if (expanded === "true") next = items[i + 1];
+        else if (expanded === "true")
+          next = document.getElementById(el.getAttribute("aria-owns") ?? "")?.querySelector<HTMLElement>(ITEMS);
         break;
       case "ArrowLeft":
         if (expanded === "true") el.click();

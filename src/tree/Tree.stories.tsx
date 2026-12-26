@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
-import { expect } from "storybook/test";
+import { useEffect, useState } from "react";
+import { expect, waitFor } from "storybook/test";
 import { Tree, TreeGroup, TreeItem } from "./Tree";
 
 const Folder = () => (
@@ -145,5 +145,52 @@ export const Controlled: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("treeitem", { name: "変換" }));
     await expect(canvas.getByRole("treeitem", { name: "a" })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("treeitem", { name: "変換" }));
+    await expect(canvas.queryByRole("treeitem", { name: "a" })).toBeNull();
+  },
+};
+
+// Tree は再描画されず、子コンポーネントだけが後から項目を出す
+function LateItems() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 50);
+    return () => clearTimeout(t);
+  }, []);
+  return ready ? <TreeItem href="#late">late</TreeItem> : null;
+}
+
+export const LateChildren: Story = {
+  render: () => (
+    <Tree aria-label="一覧">
+      <LateItems />
+    </Tree>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const item = await canvas.findByRole("treeitem", { name: "late" });
+    await waitFor(() => expect(item).toHaveAttribute("tabindex", "0"));
+    await userEvent.tab();
+    await expect(item).toHaveFocus();
+  },
+};
+
+// 開いていても子が無いフォルダーの → は、次のフォルダーへ飛ばない
+export const EmptyOpenGroup: Story = {
+  render: () => (
+    <Tree aria-label="一覧">
+      <TreeGroup label="空" defaultOpen>
+        {null}
+      </TreeGroup>
+      <TreeGroup label="次">
+        <TreeItem href="#x">x</TreeItem>
+      </TreeGroup>
+    </Tree>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    const first = canvas.getByRole("treeitem", { name: "空" });
+    await expect(first).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(first).toHaveFocus();
   },
 };
