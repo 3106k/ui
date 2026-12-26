@@ -1,0 +1,34 @@
+/* 利用側が Tailwind v4 で ui のトークンを自分のクラスに使うための橋渡し。
+   `@import "@microgram/ui/styles.css"; @import "tailwindcss"; @import "@microgram/ui/theme.css";` のように読むと
+   text-ui-muted・bg-ui-surface・border-ui-border などが使える。値は --ui-color-* を参照する (inline) ので、
+   ダーク (data-theme="dark") やトークンの上書きにそのまま追従する。--ui-color-* を直接書く必要はない。 */
+@theme inline {
+  --color-ui-background: var(--ui-color-background);
+  --color-ui-surface: var(--ui-color-surface);
+  --color-ui-surface-muted: var(--ui-color-surface-muted);
+  --color-ui-sidebar: var(--ui-color-sidebar);
+  --color-ui-border: var(--ui-color-border);
+  --color-ui-foreground: var(--ui-color-foreground);
+  --color-ui-muted: var(--ui-color-muted);
+  --color-ui-primary: var(--ui-color-primary);
+  --color-ui-primary-foreground: var(--ui-color-primary-foreground);
+  --color-ui-primary-subtle: var(--ui-color-primary-subtle);
+  --color-ui-danger: var(--ui-color-danger);
+  --color-ui-danger-foreground: var(--ui-color-danger-foreground);
+  --color-ui-danger-subtle: var(--ui-color-danger-subtle);
+  --color-ui-success: var(--ui-color-success);
+  --color-ui-success-subtle: var(--ui-color-success-subtle);
+  --color-ui-warning: var(--ui-color-warning);
+  --color-ui-warning-subtle: var(--ui-color-warning-subtle);
+  --color-ui-info: var(--ui-color-info);
+  --color-ui-info-subtle: var(--ui-color-info-subtle);
+  --color-ui-scrim: var(--ui-color-scrim);
+  --color-ui-chart-1: var(--ui-color-chart-1);
+  --color-ui-chart-2: var(--ui-color-chart-2);
+  --color-ui-chart-3: var(--ui-color-chart-3);
+  --color-ui-chart-4: var(--ui-color-chart-4);
+  --color-ui-chart-5: var(--ui-color-chart-5);
+
+  --font-ui-sans: var(--ui-font-sans);
+  --font-ui-mono: var(--ui-font-mono);
+}

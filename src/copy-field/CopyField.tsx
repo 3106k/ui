@@ -1,10 +1,11 @@
 "use client";
 import { Input } from "@base-ui/react/input";
-import { type JSX, useEffect, useRef, useState } from "react";
+import type { JSX } from "react";
 import { Button } from "../button/Button";
 import { cx } from "../cx";
 import { controlMonoClass, Field, type FieldProps } from "../field/Field";
 import { useMessages } from "../i18n/UIProvider";
+import { useCopy } from "./useCopy";
 
 export type CopyFieldProps = Pick<FieldProps, "label" | "description" | "name" | "className"> & {
   /** 表示してコピーする値 (読み取り専用) */
@@ -16,30 +17,7 @@ export type CopyFieldProps = Pick<FieldProps, "label" | "description" | "name" |
 /** 読み取り専用の値とコピーのボタン (招待リンク・キー・タグ)。コピーできたかは role="status" で知らせる */
 export function CopyField({ label, description, name, className, value, copyLabel }: CopyFieldProps): JSX.Element {
   const m = useMessages().copyField;
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const mounted = useRef(true);
-  useEffect(() => {
-    mounted.current = true;
-    return () => {
-      mounted.current = false;
-      clearTimeout(timer.current);
-    };
-  }, []);
-
-  async function copy() {
-    let next: "copied" | "failed" = "copied";
-    try {
-      await navigator.clipboard.writeText(value);
-    } catch {
-      next = "failed";
-    }
-    if (!mounted.current) return;
-    setState(next);
-    // await をまたぐので、登録の直前にも消す (続けて押しても最後の押下から 3 秒残す)
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setState("idle"), 3000);
-  }
+  const { state, copy } = useCopy(value);
 
   return (
     <Field label={label} description={description} name={name} className={className}>

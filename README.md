@@ -25,6 +25,48 @@ Overriding tokens: write light overrides on `:root` and dark overrides on `[data
 
 Tooltip is a visual hint only and is not announced by screen readers. Give icon-only buttons an `aria-label`.
 
+### Using the tokens with your own Tailwind v4 (`theme.css`)
+
+If your app uses Tailwind v4, import `theme.css` after `styles.css` and use the tokens as ordinary utilities. No `var(--ui-color-*)` needed, and dark mode (`data-theme="dark"`) and token overrides are followed automatically (the values are `inline` references to `--ui-color-*`).
+
+```css
+@import "tailwindcss";
+@import "@microgram/ui/styles.css";
+@import "@microgram/ui/theme.css";
+```
+
+```tsx
+<p className="text-ui-muted">…</p>
+<div className="bg-ui-surface border border-ui-border">…</div>
+```
+
+Every color token has a `ui-` name (use it with `text-`, `bg-`, `border-`, `fill-`, `stroke-`, `ring-`, … as usual):
+
+| Group | Names (`ui-…`) |
+|---|---|
+| Text | `foreground`, `muted`, `primary-foreground`, `danger-foreground` |
+| Surface | `background`, `surface`, `surface-muted`, `sidebar`, `scrim` |
+| Border | `border` (e.g. `border-ui-border`, `divide-ui-border`) |
+| Primary | `primary`, `primary-subtle` |
+| Status | `danger`, `danger-subtle`, `success`, `success-subtle`, `warning`, `warning-subtle`, `info`, `info-subtle` |
+| Chart | `chart-1` … `chart-5` (1 darkest in light mode) |
+
+Fonts: `font-ui-sans`, `font-ui-mono`. Spacing, radius and text sizes are not exported; use your own Tailwind scale. `warning` is for icons and backgrounds only, not text.
+
+### EmptyState and CodeBlock
+
+```tsx
+import { Button, CodeBlock, EmptyState } from "@microgram/ui";
+
+// empty state outside a table (inside a table use TableEmpty). icon / description / action are optional
+<EmptyState icon={<MyIcon />} title="No tags yet" description="Create one to see it here." action={<Button>Create tag</Button>} />
+
+// multi-line code in monospace with a copy button. Long lines scroll sideways (or `wrap`)
+<CodeBlock label="Tracking tag">{snippet}</CodeBlock>
+```
+
+`CodeBlock` copies like `CopyField` and reuses its text (`messages.copyField`: copy / copied / failed). The code area is focusable so a keyboard user can scroll it. `label` names the code area and the copy button ("Copy {label}"); `copyLabel` overrides the button name.
+
 ### Fonts
 
 ```tsx
