@@ -1,5 +1,5 @@
 /* 利用側が Tailwind v4 で ui のトークンを自分のクラスに使うための橋渡し。
-   `@import "@microgram/ui/styles.css"; @import "tailwindcss"; @import "@microgram/ui/theme.css";` のように読むと
+   `@import "tailwindcss"; @import "@microgram/ui/styles.css"; @import "@microgram/ui/theme.css";` のように読むと
    text-ui-muted・bg-ui-surface・border-ui-border などが使える。値は --ui-color-* を参照する (inline) ので、
    ダーク (data-theme="dark") やトークンの上書きにそのまま追従する。--ui-color-* を直接書く必要はない。 */
 @theme inline {

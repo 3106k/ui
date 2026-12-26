@@ -3,6 +3,10 @@ export type UIMessages = {
   alert: { info: string; success: string; warning: string; danger: string };
   appShell: { drawer: string; openMenu: string; toggleSidebar: string };
   breadcrumbs: { label: string };
+  codeBlock: {
+    /** label を省いたときの、コード部分の名前 */
+    code: string;
+  };
   combobox: {
     empty: string;
     /** `{label}` は Combobox の label (文字列のとき) に置き換わる */
@@ -34,6 +38,7 @@ export const ja: UIMessages = {
   alert: { info: "情報", success: "成功", warning: "注意", danger: "エラー" },
   appShell: { drawer: "メニュー", openMenu: "メニューを開く", toggleSidebar: "サイドバーの開閉" },
   breadcrumbs: { label: "パンくず" },
+  codeBlock: { code: "コード" },
   combobox: { empty: "該当する候補がありません", trigger: "{label}の候補を開く", triggerUnlabeled: "候補を開く" },
   copyField: {
     copy: "コピー",
@@ -54,6 +59,7 @@ export const en: UIMessages = {
   alert: { info: "Information", success: "Success", warning: "Warning", danger: "Error" },
   appShell: { drawer: "Menu", openMenu: "Open menu", toggleSidebar: "Toggle sidebar" },
   breadcrumbs: { label: "Breadcrumb" },
+  codeBlock: { code: "Code" },
   combobox: { empty: "No matching options", trigger: "Show options for {label}", triggerUnlabeled: "Show options" },
   copyField: { copy: "Copy", copyLabeled: "Copy {label}", copied: "Copied", failed: "Could not copy" },
   numberField: { increment: "Increase", decrement: "Decrease", roleDescription: "Number" },

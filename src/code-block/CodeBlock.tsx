@@ -19,7 +19,8 @@ export type CodeBlockProps = {
 
 /** 複数行のコードを等幅で出し、コピーのボタンを付ける。コピーの動きと文言は CopyField と同じ (messages.copyField) */
 export function CodeBlock({ children, label, copyLabel, wrap, className }: CodeBlockProps): JSX.Element {
-  const m = useMessages().copyField;
+  const messages = useMessages();
+  const m = messages.copyField;
   const { state, copy } = useCopy(children);
 
   return (
@@ -32,7 +33,7 @@ export function CodeBlock({ children, label, copyLabel, wrap, className }: CodeB
       <div className="ui:flex ui:items-start ui:gap-2">
         {/* 横スクロールする領域はキーボードで届くようにする (tabIndex・WCAG 2.1.1)。名前は region (section) で付ける */}
         <section
-          aria-label={label}
+          aria-label={label ?? messages.codeBlock.code}
           // biome-ignore lint/a11y/noNoninteractiveTabindex: 横スクロールするコードをキーボードで読めるように
           tabIndex={0}
           className={cx(

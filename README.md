@@ -65,7 +65,7 @@ import { Button, CodeBlock, EmptyState } from "@microgram/ui";
 <CodeBlock label="Tracking tag">{snippet}</CodeBlock>
 ```
 
-`CodeBlock` copies like `CopyField` and reuses its text (`messages.copyField`: copy / copied / failed). The code area is focusable so a keyboard user can scroll it. `label` names the code area and the copy button ("Copy {label}"); `copyLabel` overrides the button name.
+`CodeBlock` copies like `CopyField` and reuses its text (`messages.copyField`: copy / copied / failed). The code area is focusable so a keyboard user can scroll it. `label` names the code area (default "コード" / "Code", `messages.codeBlock.code`) and the copy button ("Copy {label}"); `copyLabel` overrides the button name.
 
 ### Fonts
 

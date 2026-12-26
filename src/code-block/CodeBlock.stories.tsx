@@ -65,11 +65,13 @@ export const Failed: Story = {
   },
 };
 
-// label なしでも使える (ボタン名は「コピー」)
+// label なしでも使える (ボタン名は「コピー」、コードの領域は「コード」)
 export const Unlabeled: Story = {
   args: { label: undefined, children: "npm install @microgram/ui" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "コピー" })).toBeInTheDocument();
+    // 名前が無くてもコードの領域に名前が付く (キーボードで止まる先が無名にならない)
+    await expect(canvas.getByRole("region", { name: "コード" })).toBeInTheDocument();
   },
 };
 
