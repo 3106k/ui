@@ -27,6 +27,9 @@ const itemClass =
 const rowClass =
   "ui:group/row ui:flex ui:items-center ui:rounded-control ui:hover:bg-surface-muted ui:has-[[aria-current=page]]:bg-primary-subtle ui:has-[[aria-current=page]]:hover:bg-primary-subtle";
 
+// actions のある項目: メニューがあることと開くキーを支援技術に伝える
+const actionKeys = { "aria-haspopup": "menu", "aria-keyshortcuts": "Shift+F10" } as const;
+
 const ITEMS = '[role="treeitem"]';
 
 export type TreeProps = Omit<ComponentProps<"ul">, "role" | "aria-label" | "aria-labelledby"> & {
@@ -157,9 +160,16 @@ function RowActions({
     actionsLabel ?? (typeof label === "string" ? m.actions.replaceAll("{label}", () => label) : m.actionsUnlabeled);
   return (
     <Menu
-      // 閉じたら項目へフォーカスを戻す (キーボードでは項目の上の Shift + F10 で開いている)
+      // 閉じたら項目へフォーカスを戻す (キーボードでは項目の上の Shift + F10 で開いている)。
+      // 項目の操作がダイアログや入力欄へ移したフォーカスは奪わない: body・トリガー・閉じ際のメニューに残っているときだけ戻す
       onOpenChange={(open) => {
-        if (!open) setTimeout(() => document.getElementById(itemId)?.focus(), 0);
+        if (open) return;
+        setTimeout(() => {
+          const at = document.activeElement;
+          // 閉じ切る前のメニューの中も「まだ戻していない」状態に含める
+          if (!at || at === document.body || at.hasAttribute("data-tree-actions") || at.closest('[role="menu"]'))
+            document.getElementById(itemId)?.focus();
+        }, 0);
       }}
       trigger={
         // ARIA の tree の直下にはボタンを置けない。このボタンはマウス用 (aria-hidden・Tab 対象外) で、キーボードは項目の上の Shift + F10 / ContextMenu キー
@@ -277,14 +287,18 @@ export function TreeGroup({
           aria-expanded={open}
           aria-owns={open ? groupId : undefined}
           aria-labelledby={labelId}
+          {...(actions && actionKeys)}
           {...(current && { "aria-current": "page" as const })}
-          onClick={onSelect ?? toggle}
-          className={cx(itemClass, "ui:font-semibold", onSelect && "ui:pl-1")}
+          onClick={onSelect ? () => onSelect() : toggle}
+          className={cx(itemClass, "ui:font-semibold ui:aria-[current=page]:text-primary", onSelect && "ui:pl-1")}
         >
           <span id={labelId} className="ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2">
             {!onSelect && <Chevron open={open} />}
             {icon && (
-              <span aria-hidden="true" className="ui:flex ui:flex-none ui:text-muted">
+              <span
+                aria-hidden="true"
+                className="ui:flex ui:flex-none ui:text-muted ui:group-aria-[current=page]/item:text-primary"
+              >
                 {icon}
               </span>
             )}
@@ -346,6 +360,7 @@ export function TreeItem({
     props: {
       ...(!isLink && { type: "button" }),
       ...props,
+      ...(actions && actionKeys),
       id,
       role: "treeitem",
       tabIndex: active === id ? 0 : -1,

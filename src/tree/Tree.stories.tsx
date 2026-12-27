@@ -209,7 +209,7 @@ function SelectableDemo() {
             count={2}
             icon={<Folder />}
             current={sel === name}
-            onSelect={() => setSel(name)}
+            onSelect={(...args: unknown[]) => args.length === 0 && setSel(name)}
           >
             <TreeItem href="#a">a</TreeItem>
           </TreeGroup>
@@ -226,6 +226,7 @@ export const SelectableGroup: Story = {
     const first = canvas.getByRole("treeitem", { name: "取り込み 2" });
     const second = canvas.getByRole("treeitem", { name: "変換 2" });
     await expect(first).toHaveAttribute("aria-current", "page");
+    await expect(getComputedStyle(first).color).not.toBe(getComputedStyle(second).color);
     await expect(second).not.toHaveAttribute("aria-current");
     // 名前を押すと選ぶだけで、開閉しない
     await userEvent.click(second);
@@ -317,6 +318,8 @@ export const Actions: Story = {
     await userEvent.tab();
     const group = canvas.getByRole("treeitem", { name: "取り込み 2" });
     await expect(group).toHaveFocus();
+    await expect(group).toHaveAttribute("aria-haspopup", "menu");
+    await expect(group).toHaveAttribute("aria-keyshortcuts", "Shift+F10");
     await userEvent.tab();
     await expect(group).not.toHaveFocus();
     await expect(canvas.getByRole("treeitem", { name: "orders 1,204行" })).not.toHaveFocus();
@@ -349,3 +352,33 @@ export const Actions: Story = {
 };
 
 export const ActionsDark: Story = { ...Actions, globals: { theme: "dark" } };
+
+// 項目の操作が入力欄へフォーカスを移したら、メニューを閉じても奪い返さない
+export const ActionsKeepsFocus: Story = {
+  render: () => (
+    <div className="ui:w-64">
+      <Tree aria-label="一覧">
+        <TreeItem
+          href="#a"
+          actions={
+            <MenuItem onClick={() => setTimeout(() => document.getElementById("rename")?.focus(), 0)}>
+              名前の変更
+            </MenuItem>
+          }
+        >
+          a
+        </TreeItem>
+      </Tree>
+      <input id="rename" aria-label="新しい名前" />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.tab();
+    await userEvent.keyboard("{ContextMenu}");
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(canvas.getByLabelText("新しい名前")).toHaveFocus());
+    await new Promise((r) => setTimeout(r, 200));
+    await expect(canvas.getByLabelText("新しい名前")).toHaveFocus();
+  },
+};
