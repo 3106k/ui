@@ -121,5 +121,15 @@ export {
 } from "./tabs/Tabs";
 export { TextLink, type TextLinkProps } from "./text-link/TextLink";
 export { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from "./toast/Toast";
+export {
+  Toolbar,
+  ToolbarButton,
+  type ToolbarButtonProps,
+  ToolbarIconButton,
+  type ToolbarIconButtonProps,
+  type ToolbarProps,
+  ToolbarSeparator,
+  type ToolbarSeparatorProps,
+} from "./toolbar/Toolbar";
 export { Tooltip, type TooltipProps } from "./tooltip/Tooltip";
 export { Tree, TreeGroup, type TreeGroupProps, TreeItem, type TreeItemProps, type TreeProps } from "./tree/Tree";

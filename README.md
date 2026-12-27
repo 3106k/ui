@@ -113,6 +113,33 @@ const [width, setWidth] = useState(264); // persist it yourself (cookie, localSt
 
 A vertical `role="separator"` between two panes; it is controlled (`value` is the width in px of the pane it moves, `onChange` gets the value clamped to `min`..`max`, storing it is up to you; an out-of-range `value` is shown clamped). `side` is `"start"` (default, pane on the left: dragging right widens it) or `"end"` (pane on the right: dragging left widens it). `aria-label` is required. Keys: ← → resize by `step` (default 16px, Shift ×5; direction follows `side`), Home / End jump to `min` / `max`, Enter or double-click resets to `defaultValue` (if given). Exposes `aria-valuenow` / `aria-valuemin` / `aria-valuemax`. The handle is 11px wide with a 1px line (negative margins, so layout stays 1px). No locale messages are used.
 
+### Toolbar
+
+```tsx
+import { Menu, MenuItem, Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSeparator } from "@microgram/ui";
+
+<Toolbar aria-label="Cell actions">
+  <ToolbarButton variant="primary" size="sm" onClick={run}>
+    Run
+  </ToolbarButton>
+  <ToolbarSeparator />
+  <ToolbarIconButton size="sm" aria-label="Move up" onClick={up}>
+    ↑
+  </ToolbarIconButton>
+  <Menu
+    trigger={
+      <ToolbarIconButton size="sm" aria-label="More">
+        ⋯
+      </ToolbarIconButton>
+    }
+  >
+    <MenuItem onClick={duplicate}>Duplicate</MenuItem>
+  </Menu>
+</Toolbar>;
+```
+
+A horizontal `role="toolbar"`: one tab stop (Tab enters, the next Tab leaves, and re-entering lands on the last focused control). ← → move between controls (wrapping at the ends); separators are skipped and disabled controls stay focusable. `aria-label` is required. Put controls inside as `ToolbarButton` (same `variant` / `size` as `Button`, default `secondary`) or `ToolbarIconButton` (same as `IconButton`, `aria-label` required); a plain `Button` is just a tab stop, not part of the arrow-key group. A `Menu` joins by passing a `ToolbarButton` / `ToolbarIconButton` as its `trigger`. No locale messages are used.
+
 ### Fonts
 
 ```tsx
