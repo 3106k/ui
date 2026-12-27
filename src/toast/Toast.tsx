@@ -114,6 +114,7 @@ export function useToast(): ToastApi {
       (type: "success" | "error"): ToastApi["success"] =>
       (title, description, options) => {
         const action = options?.action;
+        let done = false; // 閉じるトランジション中にもう一度押されても 1 回しか実行しない
         const id: string = add({
           type,
           title,
@@ -124,6 +125,8 @@ export function useToast(): ToastApi {
             actionProps: {
               children: action.label,
               onClick: () => {
+                if (done) return;
+                done = true;
                 action.onClick();
                 close(id);
               },

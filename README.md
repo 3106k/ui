@@ -145,13 +145,19 @@ A horizontal `role="toolbar"`: one tab stop (Tab enters, the next Tab leaves, an
 ```tsx
 import { ToastProvider, useToast } from "@microgram/ui";
 
+// Put ToastProvider once at the app root (inside UIProvider); useToast works only below it.
+<ToastProvider>
+  <App />
+</ToastProvider>;
+
+// inside a component under the provider
 const toast = useToast();
 toast.success("Cell deleted"); // title, description?, options?
 toast.success("Cell deleted", undefined, { action: { label: "Undo", onClick: restore } });
 toast.error("Could not save", "Network error", { action: { label: "Retry", onClick: save } });
 ```
 
-`success` disappears after 5 seconds; `error` stays until closed. `options.action` puts one button on the toast (`label` is your own text, so pass it in your language): clicking it calls `onClick`, then closes the toast. A success toast with an action stays 10 seconds (hover / focus pause the timer) so there is time to press it. Tab reaches the action, then the close button. Without `options` nothing changes.
+`success` disappears after 5 seconds; `error` stays until closed. `options.action` puts one button on the toast (`label` is your own text, so pass it in your language): clicking it calls `onClick` once (a quick second click while it closes is ignored), then closes the toast. A success toast with an action stays 10 seconds (hover / focus pause the timer) so there is time to press it. Tab reaches the action, then the close button. Without `options` nothing changes.
 
 ### Fonts
 
