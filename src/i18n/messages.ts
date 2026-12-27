@@ -29,6 +29,12 @@ export type UIMessages = {
   sidebar: { label: string };
   spinner: { loading: string };
   toast: { viewport: string; close: string };
+  tree: {
+    /** 項目の操作メニューを開くボタンの名前。`{label}` は項目の名前 (文字列のとき) に置き換わる */
+    actions: string;
+    /** 名前が文字列でないときのボタン名 */
+    actionsUnlabeled: string;
+  };
 };
 
 /** messages に渡せる部分的な上書き (グループごとにキーを選べる) */
@@ -53,6 +59,7 @@ export const ja: UIMessages = {
   sidebar: { label: "メイン" },
   spinner: { loading: "読み込み中" },
   toast: { viewport: "通知", close: "閉じる" },
+  tree: { actions: "{label}の操作", actionsUnlabeled: "操作" },
 };
 
 export const en: UIMessages = {
@@ -69,4 +76,5 @@ export const en: UIMessages = {
   sidebar: { label: "Main" },
   spinner: { loading: "Loading" },
   toast: { viewport: "Notifications", close: "Close" },
+  tree: { actions: "Actions for {label}", actionsUnlabeled: "Actions" },
 };
