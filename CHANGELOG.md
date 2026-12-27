@@ -1,5 +1,16 @@
 # @microgram/ui
 
+## 0.12.0
+
+### Minor Changes
+
+- a26b9c9: Splitter を追加。幅を変えられる縦の仕切り (`role="separator"`、`aria-valuenow` / `min` / `max`)。ドラッグと ← → (Shift で 5 倍)・Home / End・Enter かダブルクリックで標準に戻す。`value` / `onChange` / `min` / `max` で制御し、値の保存は利用側。`side` で動かすパネルが左か右かを選ぶ。
+- caf4e8f: Toast に「元に戻す」などのボタンを 1 つ置けるようにした。`useToast()` の `success` / `error` の第 3 引数 `{ action: { label, onClick } }` (省くと今までどおり)。押すと `onClick` を呼んでトーストを閉じる。ボタンのある成功トーストは押す時間を取るため 10 秒残る (エラーは今までどおり閉じるまで)。`ToastAction` / `ToastOptions` 型を export。
+- cd401fc: Toolbar / ToolbarButton / ToolbarIconButton / ToolbarSeparator を追加。横に並ぶ操作の束 (`role="toolbar"`)。Tab 1 回で入って 1 回で出て、← → で中を移り (端で回る)。区切りは飛ばす。`ToolbarButton` は `Button`、`ToolbarIconButton` は `IconButton` と同じ見た目で、`<Menu trigger={<ToolbarIconButton …/>}>` で Menu もツールバーの一員になる。`aria-label` は必須。
+- 81fded1: Tree の拡張 (既存の API は変えない)。`TreeGroup` に `current` と `onSelect` (フォルダーを選べる。選ぶと閉じていれば開く。閉じるのは左の矢印のボタンと ←)。`TreeItem` に `endSlot` (右端の行数など)。`TreeGroup` / `TreeItem` に `actions` (`MenuItem` を渡すと操作メニュー。マウスは行の右端の「⋯」、キーボードは項目の上で Shift + F10 / ContextMenu キー) と `actionsLabel`。ボタン名は `UIProvider` の `messages.tree` (ja / en)。選択中・ホバーの地は項目から行に移った。
+  
+  **型に影響する**: `UIMessages` に必須のキー `tree` (`actions` / `actionsUnlabeled`) が増えた。`UIMessages` を自前で組み立てて型を付けている利用側は、このキーを足す必要がある (`messages` に渡す `UIMessagesOverride` は部分指定のままで足りる)。
+
 ## 0.11.0
 
 ### Minor Changes
