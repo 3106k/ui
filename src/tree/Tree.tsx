@@ -12,13 +12,20 @@ import {
   useRef,
   useState,
 } from "react";
+import { IconButton } from "../button/IconButton";
 import { cx } from "../cx";
+import { useMessages } from "../i18n/UIProvider";
+import { Menu } from "../menu/Menu";
 
 // roving tabindex: 今 Tab で入れる項目の id。Tree が持つ
 const TreeContext = createContext<{ active: string | null }>({ active: null });
 
 const itemClass =
-  "ui:group/item ui:box-border ui:flex ui:h-8 ui:w-full ui:cursor-default ui:items-center ui:gap-2 ui:rounded-control ui:border-0 ui:bg-transparent ui:px-2 ui:text-left ui:font-sans ui:text-body ui:text-foreground ui:no-underline ui:hover:bg-surface-muted ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary";
+  "ui:group/item ui:box-border ui:flex ui:h-8 ui:min-w-0 ui:flex-1 ui:cursor-default ui:items-center ui:gap-2 ui:rounded-control ui:border-0 ui:bg-transparent ui:px-2 ui:text-left ui:font-sans ui:text-body ui:text-foreground ui:no-underline ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary";
+
+// 行 (項目 + 右端の操作)。ホバーと選択中の地はここに付ける
+const rowClass =
+  "ui:group/row ui:flex ui:items-center ui:rounded-control ui:hover:bg-surface-muted ui:has-[[aria-current=page]]:bg-primary-subtle ui:has-[[aria-current=page]]:hover:bg-primary-subtle";
 
 const ITEMS = '[role="treeitem"]';
 
@@ -33,6 +40,8 @@ export type TreeProps = Omit<ComponentProps<"ul">, "role" | "aria-label" | "aria
  * フォルダー (<TreeGroup>) の下に項目 (<TreeItem>) が並ぶツリー。WAI-ARIA の tree パターン。
  * Tab で 1 つだけ入り、↑↓ で移動、→ 開く / 子へ、← 閉じる / 親へ、Home / End、Enter / Space で開閉・選択。
  * 閉じたフォルダーの子は描画しない。
+ * `actions` のある項目は Shift + F10 (ContextMenu キー) で操作メニューが開く。
+ * 選べるフォルダー (`onSelect`) は Enter / Space で選び、開閉は ← → だけ。
  */
 export function Tree({ className, onKeyDown, onFocus, children, ...props }: TreeProps): JSX.Element {
   const ref = useRef<HTMLUListElement>(null);
@@ -53,9 +62,21 @@ export function Tree({ className, onKeyDown, onFocus, children, ...props }: Tree
     return () => observer.disconnect();
   }, []);
 
+  // 選べるフォルダーは開閉が矢印のボタンに分かれている。無ければ項目自身を押す
+  const toggle = (el: HTMLElement) =>
+    (el.parentElement?.querySelector<HTMLElement>("[data-tree-toggle]") ?? el).click();
+
   const move = (e: KeyboardEvent<HTMLUListElement>) => {
     const el = e.target as HTMLElement;
-    if (el.getAttribute("role") !== "treeitem" || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (el.getAttribute("role") !== "treeitem") return;
+    if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+      const trigger = el.parentElement?.querySelector<HTMLElement>("[data-tree-actions]");
+      if (!trigger) return;
+      e.preventDefault();
+      trigger.click();
+      return;
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const items = Array.from(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? []);
     const i = items.indexOf(el);
     const expanded = el.getAttribute("aria-expanded");
@@ -74,12 +95,12 @@ export function Tree({ className, onKeyDown, onFocus, children, ...props }: Tree
         next = items[items.length - 1];
         break;
       case "ArrowRight":
-        if (expanded === "false") el.click();
+        if (expanded === "false") toggle(el);
         else if (expanded === "true")
           next = document.getElementById(el.getAttribute("aria-owns") ?? "")?.querySelector<HTMLElement>(ITEMS);
         break;
       case "ArrowLeft":
-        if (expanded === "true") el.click();
+        if (expanded === "true") toggle(el);
         else {
           const group = el.closest('[role="group"]');
           next = group && ref.current?.querySelector<HTMLElement>(`[aria-owns="${CSS.escape(group.id)}"]`);
@@ -120,6 +141,49 @@ export function Tree({ className, onKeyDown, onFocus, children, ...props }: Tree
   );
 }
 
+function RowActions({
+  itemId,
+  label,
+  actions,
+  actionsLabel,
+}: {
+  itemId: string;
+  label: ReactNode;
+  actions: ReactNode;
+  actionsLabel?: string;
+}): JSX.Element {
+  const m = useMessages().tree;
+  const name =
+    actionsLabel ?? (typeof label === "string" ? m.actions.replaceAll("{label}", () => label) : m.actionsUnlabeled);
+  return (
+    <Menu
+      // 閉じたら項目へフォーカスを戻す (キーボードでは項目の上の Shift + F10 で開いている)
+      onOpenChange={(open) => {
+        if (!open) setTimeout(() => document.getElementById(itemId)?.focus(), 0);
+      }}
+      trigger={
+        // ARIA の tree の直下にはボタンを置けない。このボタンはマウス用 (aria-hidden・Tab 対象外) で、キーボードは項目の上の Shift + F10 / ContextMenu キー
+        <IconButton
+          size="sm"
+          aria-label={name}
+          aria-hidden="true"
+          tabIndex={-1}
+          data-tree-actions=""
+          className="ui:mr-1 ui:opacity-0 ui:group-focus-within/row:opacity-100 ui:group-hover/row:opacity-100 ui:aria-expanded:opacity-100 ui:[@media(hover:none)]:opacity-100"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+          </svg>
+        </IconButton>
+      }
+    >
+      {actions}
+    </Menu>
+  );
+}
+
 export type TreeGroupProps = {
   /** フォルダー名 (項目の名前の一部になる) */
   label: ReactNode;
@@ -127,6 +191,14 @@ export type TreeGroupProps = {
   count?: ReactNode;
   /** フォルダーのアイコン (16px 程度) */
   icon?: ReactNode;
+  /** 選択中。aria-current="page" を付け、TreeItem の選択中と同じ見た目にする */
+  current?: boolean;
+  /** 渡すとフォルダーを選べる。名前の部分を押す (Enter / Space) と呼ぶ。開閉は左の矢印のボタンと ← → に分かれる */
+  onSelect?: () => void;
+  /** 操作メニュー。<MenuItem> / <MenuSeparator> を渡す。マウスは行の右端のボタン (ホバーで出る)、キーボードは項目の上で Shift + F10 */
+  actions?: ReactNode;
+  /** 操作メニューを開くボタンの名前 (既定は「{label}の操作」) */
+  actionsLabel?: string;
   /** 開いた状態で始める (既定は閉じる) */
   defaultOpen?: boolean;
   /** 制御する場合の開閉 */
@@ -162,6 +234,10 @@ export function TreeGroup({
   label,
   count,
   icon,
+  current,
+  onSelect,
+  actions,
+  actionsLabel,
   defaultOpen = false,
   open: openProp,
   onOpenChange,
@@ -179,27 +255,46 @@ export function TreeGroup({
   };
   return (
     <li role="none">
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: tree パターンの項目。キー操作 (Enter / Space) は Tree が持つ */}
-      <div
-        id={id}
-        role="treeitem"
-        tabIndex={active === id ? 0 : -1}
-        aria-expanded={open}
-        aria-owns={open ? groupId : undefined}
-        aria-labelledby={labelId}
-        onClick={toggle}
-        className={cx(itemClass, "ui:font-semibold")}
-      >
-        <span id={labelId} className="ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2">
-          <Chevron open={open} />
-          {icon && (
-            <span aria-hidden="true" className="ui:flex ui:flex-none ui:text-muted">
-              {icon}
-            </span>
-          )}
-          <span className="ui:min-w-0 ui:flex-1 ui:truncate">{label}</span>
-          {count != null && <span className="ui:flex-none ui:text-caption ui:font-normal ui:text-muted">{count}</span>}
-        </span>
+      <div className={rowClass}>
+        {onSelect && (
+          <button
+            type="button"
+            data-tree-toggle=""
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={toggle}
+            onMouseDown={(e) => e.preventDefault()}
+            className="ui:flex ui:h-8 ui:w-6 ui:flex-none ui:cursor-default ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:bg-transparent ui:p-0 ui:pl-1"
+          >
+            <Chevron open={open} />
+          </button>
+        )}
+        {/* biome-ignore lint/a11y/useKeyWithClickEvents: tree パターンの項目。キー操作 (Enter / Space) は Tree が持つ */}
+        <div
+          id={id}
+          role="treeitem"
+          tabIndex={active === id ? 0 : -1}
+          aria-expanded={open}
+          aria-owns={open ? groupId : undefined}
+          aria-labelledby={labelId}
+          {...(current && { "aria-current": "page" as const })}
+          onClick={onSelect ?? toggle}
+          className={cx(itemClass, "ui:font-semibold", onSelect && "ui:pl-1")}
+        >
+          <span id={labelId} className="ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2">
+            {!onSelect && <Chevron open={open} />}
+            {icon && (
+              <span aria-hidden="true" className="ui:flex ui:flex-none ui:text-muted">
+                {icon}
+              </span>
+            )}
+            <span className="ui:min-w-0 ui:flex-1 ui:truncate">{label}</span>
+            {count != null && (
+              <span className="ui:flex-none ui:text-caption ui:font-normal ui:text-muted">{count}</span>
+            )}
+          </span>
+        </div>
+        {actions && <RowActions itemId={id} label={label} actions={actions} actionsLabel={actionsLabel} />}
       </div>
       {open && (
         // biome-ignore lint/a11y/useSemanticElements: tree の group は fieldset ではない
@@ -220,12 +315,28 @@ export type TreeItemProps = Omit<ComponentProps<"a">, "role"> & {
   current?: boolean;
   /** 項目の左のアイコン (14px 程度) */
   icon?: ReactNode;
+  /** 右端に置く短い文字 (行数・件数など)。項目の名前の一部になるので、操作は置かない (操作は actions) */
+  endSlot?: ReactNode;
+  /** 操作メニュー。<MenuItem> / <MenuSeparator> を渡す。マウスは行の右端のボタン (ホバーで出る)、キーボードは項目の上で Shift + F10 */
+  actions?: ReactNode;
+  /** 操作メニューを開くボタンの名前 (既定は「{label}の操作」) */
+  actionsLabel?: string;
   /** リンク要素の差し替え。例: `<Link to="/datasets/orders" />`。使うときは href を渡さない */
   render?: useRender.ComponentProps<"a">["render"];
 };
 
 /** `href` (または `render`) があればリンク、無ければ onClick のボタン */
-export function TreeItem({ current, icon, render, className, children, ...props }: TreeItemProps): JSX.Element {
+export function TreeItem({
+  current,
+  icon,
+  endSlot,
+  actions,
+  actionsLabel,
+  render,
+  className,
+  children,
+  ...props
+}: TreeItemProps): JSX.Element {
   const id = useId();
   const { active } = useContext(TreeContext);
   const isLink = props.href != null || render != null;
@@ -249,15 +360,21 @@ export function TreeItem({ current, icon, render, className, children, ...props 
               {icon}
             </span>
           )}
-          <span className="ui:min-w-0 ui:truncate">{children}</span>
+          <span className="ui:min-w-0 ui:flex-1 ui:truncate">{children}</span>
+          {endSlot != null && (
+            <span className="ui:flex-none ui:text-caption ui:font-normal ui:text-muted">{endSlot}</span>
+          )}
         </>
       ),
-      className: cx(
-        itemClass,
-        "ui:aria-[current=page]:bg-primary-subtle ui:aria-[current=page]:font-semibold ui:aria-[current=page]:text-primary ui:aria-[current=page]:hover:bg-primary-subtle",
-        className,
-      ),
+      className: cx(itemClass, "ui:aria-[current=page]:font-semibold ui:aria-[current=page]:text-primary", className),
     },
   });
-  return <li role="none">{el}</li>;
+  return (
+    <li role="none">
+      <div className={rowClass}>
+        {el}
+        {actions && <RowActions itemId={id} label={children} actions={actions} actionsLabel={actionsLabel} />}
+      </div>
+    </li>
+  );
 }

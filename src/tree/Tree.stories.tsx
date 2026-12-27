@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
-import { expect, waitFor } from "storybook/test";
+import { expect, screen, waitFor } from "storybook/test";
+import { MenuItem } from "../menu/Menu";
 import { Tree, TreeGroup, TreeItem } from "./Tree";
 
 const Folder = () => (
@@ -194,3 +195,157 @@ export const EmptyOpenGroup: Story = {
     await expect(first).toHaveFocus();
   },
 };
+
+// フォルダーを選べる (ダイアログの移動先など)。開閉は矢印のボタンと ← →
+function SelectableDemo() {
+  const [sel, setSel] = useState("取り込み");
+  return (
+    <div className="ui:w-64">
+      <Tree aria-label="移動先">
+        {["取り込み", "変換"].map((name) => (
+          <TreeGroup
+            key={name}
+            label={name}
+            count={2}
+            icon={<Folder />}
+            current={sel === name}
+            onSelect={() => setSel(name)}
+          >
+            <TreeItem href="#a">a</TreeItem>
+          </TreeGroup>
+        ))}
+      </Tree>
+      <p>選択: {sel}</p>
+    </div>
+  );
+}
+
+export const SelectableGroup: Story = {
+  render: () => <SelectableDemo />,
+  play: async ({ canvas, userEvent }) => {
+    const first = canvas.getByRole("treeitem", { name: "取り込み 2" });
+    const second = canvas.getByRole("treeitem", { name: "変換 2" });
+    await expect(first).toHaveAttribute("aria-current", "page");
+    await expect(second).not.toHaveAttribute("aria-current");
+    // 名前を押すと選ぶだけで、開閉しない
+    await userEvent.click(second);
+    await expect(canvas.getByText("選択: 変換")).toBeInTheDocument();
+    await expect(second).toHaveAttribute("aria-current", "page");
+    await expect(second).toHaveAttribute("aria-expanded", "false");
+    // 左の矢印のボタンで開閉 (選択は変わらない)
+    await userEvent.click(second.parentElement?.querySelector("[data-tree-toggle]") as HTMLElement);
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    await expect(canvas.getByText("選択: 変換")).toBeInTheDocument();
+    // キーボード: → ← で開閉、Enter で選ぶ
+    first.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(first).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("選択: 取り込み")).toBeInTheDocument();
+    await expect(first).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+export const SelectableGroupDark: Story = { ...SelectableGroup, globals: { theme: "dark" } };
+
+export const EndSlot: Story = {
+  render: () => (
+    <div className="ui:w-64">
+      <Tree aria-label="一覧">
+        <TreeGroup label="取り込み" count={2} defaultOpen>
+          <TreeItem href="#orders" endSlot="1,204行">
+            orders
+          </TreeItem>
+        </TreeGroup>
+      </Tree>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const item = canvas.getByRole("treeitem", { name: "orders 1,204行" });
+    await expect(
+      item.getBoundingClientRect().right - canvas.getByText("1,204行").getBoundingClientRect().right,
+    ).toBeLessThan(12);
+  },
+};
+
+function ActionsDemo({ onPick }: { onPick: (s: string) => void }) {
+  return (
+    <div className="ui:w-64">
+      <Tree aria-label="一覧">
+        <TreeGroup
+          label="取り込み"
+          count={2}
+          defaultOpen
+          actions={
+            <>
+              <MenuItem onClick={() => onPick("名前の変更")}>名前の変更</MenuItem>
+              <MenuItem tone="danger" onClick={() => onPick("削除")}>
+                削除
+              </MenuItem>
+            </>
+          }
+        >
+          <TreeItem
+            href="#orders"
+            endSlot="1,204行"
+            actions={<MenuItem onClick={() => onPick("セルに入れる")}>セルに入れる</MenuItem>}
+          >
+            orders
+          </TreeItem>
+          <TreeItem href="#users">users</TreeItem>
+        </TreeGroup>
+      </Tree>
+    </div>
+  );
+}
+
+export const Actions: Story = {
+  render: () => {
+    const [picked, setPicked] = useState("-");
+    return (
+      <>
+        <ActionsDemo onPick={setPicked} />
+        <p>実行: {picked}</p>
+      </>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    // ボタンはマウス用: Tab 対象外で、読み上げからも外れる (tree の直下にボタンは置けない)
+    await expect(canvas.queryByRole("button", { name: "取り込みの操作" })).toBeNull();
+    await userEvent.tab();
+    const group = canvas.getByRole("treeitem", { name: "取り込み 2" });
+    await expect(group).toHaveFocus();
+    await userEvent.tab();
+    await expect(group).not.toHaveFocus();
+    await expect(canvas.getByRole("treeitem", { name: "orders 1,204行" })).not.toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(group).toHaveFocus();
+    // Shift + F10 でメニュー。Esc で閉じると項目へ戻る
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    const menu = await screen.findByRole("menu");
+    await waitFor(() => expect(menu).toContainElement(document.activeElement as HTMLElement));
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(group).toHaveFocus());
+    // ContextMenu キーでも開き、↓ Enter で実行する。実行後も項目へ戻る
+    await userEvent.keyboard("{ContextMenu}");
+    await screen.findByRole("menu");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(canvas.getByText("実行: 削除")).toBeInTheDocument());
+    await waitFor(() => expect(group).toHaveFocus());
+    // 項目の操作はマウスでも開ける (行の右端のボタン)
+    const orders = canvas.getByRole("treeitem", { name: "orders 1,204行" });
+    const button = orders.parentElement?.querySelector("[data-tree-actions]") as HTMLElement;
+    await userEvent.click(button);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "セルに入れる" }));
+    await waitFor(() => expect(canvas.getByText("実行: セルに入れる")).toBeInTheDocument());
+    // actions の無い項目では Shift + F10 は何もしない
+    canvas.getByRole("treeitem", { name: "users" }).focus();
+    await userEvent.keyboard("{ContextMenu}");
+    await expect(screen.queryByRole("menu")).toBeNull();
+  },
+};
+
+export const ActionsDark: Story = { ...Actions, globals: { theme: "dark" } };
