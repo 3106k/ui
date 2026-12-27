@@ -203,7 +203,7 @@ export type TreeGroupProps = {
   icon?: ReactNode;
   /** 選択中。aria-current="page" を付け、TreeItem の選択中と同じ見た目にする */
   current?: boolean;
-  /** 渡すとフォルダーを選べる。名前の部分を押す (Enter / Space) と呼ぶ。開閉は左の矢印のボタンと ← → に分かれる */
+  /** 渡すとフォルダーを選べる。名前の部分を押す (Enter / Space) と呼び、閉じていれば同時に開く。閉じるのは左の矢印のボタンと ← */
   onSelect?: () => void;
   /** 操作メニュー。<MenuItem> / <MenuSeparator> を渡す。マウスは行の右端のボタン (ホバーで出る)、キーボードは項目の上で Shift + F10 */
   actions?: ReactNode;
@@ -289,7 +289,14 @@ export function TreeGroup({
           aria-labelledby={labelId}
           {...(actions && actionKeys)}
           {...(current && { "aria-current": "page" as const })}
-          onClick={onSelect ? () => onSelect() : toggle}
+          onClick={
+            onSelect
+              ? () => {
+                  onSelect();
+                  if (!open) toggle(); // 閉じていれば開く。矢印のボタンは読み上げから外れるので、支援技術からも子へ届くように
+                }
+              : toggle
+          }
           className={cx(itemClass, "ui:font-semibold ui:aria-[current=page]:text-primary", onSelect && "ui:pl-1")}
         >
           <span id={labelId} className="ui:flex ui:min-w-0 ui:flex-1 ui:items-center ui:gap-2">

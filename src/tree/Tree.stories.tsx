@@ -228,16 +228,18 @@ export const SelectableGroup: Story = {
     await expect(first).toHaveAttribute("aria-current", "page");
     await expect(getComputedStyle(first).color).not.toBe(getComputedStyle(second).color);
     await expect(second).not.toHaveAttribute("aria-current");
-    // 名前を押すと選ぶだけで、開閉しない
+    // 名前を押すと選び、閉じていれば開く (支援技術からも子へ届く)。開いていれば閉じない
     await userEvent.click(second);
     await expect(canvas.getByText("選択: 変換")).toBeInTheDocument();
     await expect(second).toHaveAttribute("aria-current", "page");
-    await expect(second).toHaveAttribute("aria-expanded", "false");
-    // 左の矢印のボタンで開閉 (選択は変わらない)
-    await userEvent.click(second.parentElement?.querySelector("[data-tree-toggle]") as HTMLElement);
     await expect(second).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(second);
+    await expect(second).toHaveAttribute("aria-expanded", "true");
+    // 左の矢印のボタンで閉じる (選択は変わらない)
+    await userEvent.click(second.parentElement?.querySelector("[data-tree-toggle]") as HTMLElement);
+    await expect(second).toHaveAttribute("aria-expanded", "false");
     await expect(canvas.getByText("選択: 変換")).toBeInTheDocument();
-    // キーボード: → ← で開閉、Enter で選ぶ
+    // キーボード: → ← で開閉、Enter で選ぶ (閉じていれば開く)
     first.focus();
     await userEvent.keyboard("{ArrowRight}");
     await expect(first).toHaveAttribute("aria-expanded", "true");
@@ -245,7 +247,7 @@ export const SelectableGroup: Story = {
     await expect(first).toHaveAttribute("aria-expanded", "false");
     await userEvent.keyboard("{Enter}");
     await expect(canvas.getByText("選択: 取り込み")).toBeInTheDocument();
-    await expect(first).toHaveAttribute("aria-expanded", "false");
+    await expect(first).toHaveAttribute("aria-expanded", "true");
   },
 };
 
