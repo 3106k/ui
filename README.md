@@ -85,6 +85,32 @@ import { Tree, TreeGroup, TreeItem } from "@microgram/ui";
 
 A WAI-ARIA tree (`role="tree"`, one tab stop, roving tabindex). `aria-label` is required. `TreeGroup` takes `label`, `count` (right edge), `icon`, and `defaultOpen` or `open` / `onOpenChange`; groups can nest, and closed groups do not render their children. `TreeItem` is a link with `href` or `render`, otherwise a button with `onClick`; `current` marks the selected one (`aria-current="page"`, styled like `SidebarItem`). Keys: ↑ ↓ move, → opens (or moves to the first child), ← closes (or moves to the parent), Home / End, Enter / Space toggle a group or activate an item. No locale messages are used.
 
+### Splitter
+
+```tsx
+import { Splitter } from "@microgram/ui";
+
+const [width, setWidth] = useState(264); // persist it yourself (cookie, localStorage, ...)
+
+<div style={{ display: "flex" }}>
+  <aside id="left" style={{ width }}>
+    ...
+  </aside>
+  <Splitter
+    aria-label="Left panel width"
+    aria-controls="left"
+    value={width}
+    onChange={setWidth}
+    min={200}
+    max={400}
+    defaultValue={264}
+  />
+  <main>...</main>
+</div>;
+```
+
+A vertical `role="separator"` between two panes; it is controlled (`value` is the width in px of the pane it moves, `onChange` gets the value clamped to `min`..`max`, storing it is up to you). `side` is `"start"` (default, pane on the left: dragging right widens it) or `"end"` (pane on the right: dragging left widens it). `aria-label` is required. Keys: ← → resize by `step` (default 16px, Shift ×5; direction follows `side`), Home / End jump to `min` / `max`, Enter or double-click resets to `defaultValue` (if given). Exposes `aria-valuenow` / `aria-valuemin` / `aria-valuemax`. The handle is 11px wide with a 1px line (negative margins, so layout stays 1px). No locale messages are used.
+
 ### Fonts
 
 ```tsx

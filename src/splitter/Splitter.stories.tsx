@@ -1,0 +1,91 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, fireEvent, userEvent } from "storybook/test";
+import { Splitter } from "./Splitter";
+
+const meta: Meta<typeof Splitter> = { component: Splitter };
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function Demo({ side = "start" }: { side?: "start" | "end" }) {
+  const [w, setW] = useState(264);
+  const panel = (
+    <div id="panel" style={{ width: w }} className="ui:shrink-0 ui:p-3 ui:text-body">
+      幅 {w}px
+    </div>
+  );
+  const main = <div className="ui:min-w-0 ui:flex-1 ui:p-3 ui:text-body">本文</div>;
+  return (
+    <div className="ui:flex ui:h-40 ui:border ui:border-border">
+      {side === "start" && panel}
+      <Splitter
+        aria-label="パネルの幅"
+        aria-controls="panel"
+        value={w}
+        onChange={setW}
+        min={200}
+        max={400}
+        defaultValue={264}
+        side={side}
+      />
+      {side === "start" ? main : null}
+      {side === "end" && main}
+      {side === "end" && panel}
+    </div>
+  );
+}
+
+export const Left: Story = {
+  render: () => <Demo />,
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator", { name: "パネルの幅" });
+    await expect(sep).toHaveAttribute("aria-valuenow", "264");
+    await expect(sep).toHaveAttribute("aria-valuemin", "200");
+    await expect(sep).toHaveAttribute("aria-valuemax", "400");
+    sep.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "280");
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "248");
+    await userEvent.keyboard("{End}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    await userEvent.keyboard("{Home}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "200");
+    await userEvent.keyboard("{Enter}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "264");
+  },
+};
+
+export const LeftDrag: Story = {
+  render: () => <Demo />,
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator");
+    fireEvent.pointerDown(sep, { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(sep, { clientX: 140, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "304");
+    fireEvent.pointerMove(sep, { clientX: 900, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    fireEvent.pointerUp(sep, { pointerId: 1 });
+    fireEvent.pointerMove(sep, { clientX: 0, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    await userEvent.dblClick(sep);
+    await expect(sep).toHaveAttribute("aria-valuenow", "264");
+  },
+};
+
+/** 右のパネル: ← で広がり、→ で狭まる (Shift で 5 倍) */
+export const Right: Story = {
+  render: () => <Demo side="end" />,
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator");
+    sep.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "280");
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "200");
+  },
+};
+
+export const LeftDark: Story = { ...Left, globals: { theme: "dark" } };
