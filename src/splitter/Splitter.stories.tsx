@@ -7,7 +7,7 @@ const meta: Meta<typeof Splitter> = { component: Splitter };
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function Demo({ side = "start" }: { side?: "start" | "end" }) {
+function Demo({ side = "start", withDefault = true }: { side?: "start" | "end"; withDefault?: boolean }) {
   const [w, setW] = useState(264);
   const panel = (
     <div id="panel" style={{ width: w }} className="ui:shrink-0 ui:p-3 ui:text-body">
@@ -25,7 +25,7 @@ function Demo({ side = "start" }: { side?: "start" | "end" }) {
         onChange={setW}
         min={200}
         max={400}
-        defaultValue={264}
+        defaultValue={withDefault ? 264 : undefined}
         side={side}
       />
       {side === "start" ? main : null}
@@ -85,6 +85,33 @@ export const Right: Story = {
     await expect(sep).toHaveAttribute("aria-valuenow", "280");
     await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
     await expect(sep).toHaveAttribute("aria-valuenow", "200");
+  },
+};
+
+export const RightDrag: Story = {
+  render: () => <Demo side="end" />,
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator");
+    fireEvent.pointerDown(sep, { button: 0, clientX: 500, pointerId: 1 });
+    fireEvent.pointerMove(sep, { clientX: 460, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "304");
+    fireEvent.pointerUp(sep, { pointerId: 1 });
+  },
+};
+
+/** defaultValue を省くと、Enter・ダブルクリックでは動かない。修飾キー付きの矢印も無視する */
+export const NoDefault: Story = {
+  render: () => <Demo withDefault={false} />,
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator");
+    sep.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "280");
+    await userEvent.keyboard("{Enter}");
+    await userEvent.dblClick(sep);
+    await expect(sep).toHaveAttribute("aria-valuenow", "280");
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}{Meta>}{ArrowLeft}{/Meta}");
+    await expect(sep).toHaveAttribute("aria-valuenow", "280");
   },
 };
 

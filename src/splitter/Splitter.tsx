@@ -43,6 +43,7 @@ export function Splitter({
   const dir = side === "start" ? 1 : -1;
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // ブラウザのショートカットを止めない
     const d = step * (e.shiftKey ? 5 : 1);
     const key = e.key;
     if (key === "ArrowLeft") set(value - dir * d);
@@ -83,7 +84,7 @@ export function Splitter({
       onPointerCancel={end}
       onDoubleClick={() => defaultValue !== undefined && set(defaultValue)}
       className={cx(
-        "ui:group ui:relative ui:z-10 ui:-mx-[5px] ui:w-[11px] ui:shrink-0 ui:cursor-col-resize ui:touch-none ui:outline-none",
+        "ui:group ui:relative ui:z-10 ui:-mx-[5px] ui:w-[11px] ui:shrink-0 ui:cursor-col-resize ui:touch-none ui:select-none ui:outline-none",
         className,
       )}
     >
