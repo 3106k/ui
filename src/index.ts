@@ -90,6 +90,7 @@ export {
   type SidebarProps,
 } from "./sidebar/Sidebar";
 export { Skeleton, type SkeletonProps, Spinner, type SpinnerProps } from "./spinner/Spinner";
+export { Splitter, type SplitterProps } from "./splitter/Splitter";
 export {
   Table,
   TableBody,
