@@ -44,7 +44,7 @@ export type TreeProps = Omit<ComponentProps<"ul">, "role" | "aria-label" | "aria
  * Tab で 1 つだけ入り、↑↓ で移動、→ 開く / 子へ、← 閉じる / 親へ、Home / End、Enter / Space で開閉・選択。
  * 閉じたフォルダーの子は描画しない。
  * `actions` のある項目は Shift + F10 (ContextMenu キー) で操作メニューが開く。
- * 選べるフォルダー (`onSelect`) は Enter / Space で選び、開閉は ← → だけ。
+ * 選べるフォルダー (`onSelect`) は Enter / Space・クリックで選び、閉じていれば同時に開く。閉じるのは左の矢印のボタンと ←。
  */
 export function Tree({ className, onKeyDown, onFocus, children, ...props }: TreeProps): JSX.Element {
   const ref = useRef<HTMLUListElement>(null);

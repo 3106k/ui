@@ -15,18 +15,17 @@ export type IconButtonProps = Omit<ComponentProps<typeof BaseButton>, "aria-labe
   size?: keyof typeof sizes;
 };
 
+/** IconButton と ToolbarIconButton が共有する見た目 */
+export function iconButtonClass(size: keyof typeof sizes = "md"): string {
+  return cx(
+    "ui:box-border ui:inline-flex ui:flex-none ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:border-solid ui:bg-transparent ui:p-0 ui:font-sans ui:text-foreground",
+    "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
+    "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
+    sizes[size],
+  );
+}
+
 /** アイコンだけの枠なしボタン。行の 3 点メニューを開くボタンなど。<Menu trigger={…}> にそのまま渡せる */
 export function IconButton({ size = "md", className, ...props }: IconButtonProps): JSX.Element {
-  return (
-    <BaseButton
-      {...props}
-      className={cx(
-        "ui:box-border ui:inline-flex ui:flex-none ui:items-center ui:justify-center ui:rounded-control ui:border-0 ui:border-solid ui:bg-transparent ui:p-0 ui:font-sans ui:text-foreground",
-        "ui:focus-visible:outline-2 ui:focus-visible:outline-offset-2 ui:focus-visible:outline-primary",
-        "ui:data-disabled:cursor-not-allowed ui:data-disabled:opacity-50",
-        sizes[size],
-        typeof className === "string" && className,
-      )}
-    />
-  );
+  return <BaseButton {...props} className={cx(iconButtonClass(size), typeof className === "string" && className)} />;
 }
