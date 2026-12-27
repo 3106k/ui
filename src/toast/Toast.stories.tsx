@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 import { Button } from "../button/Button";
 import { ToastProvider, useToast } from "./Toast";
@@ -23,10 +24,51 @@ function RevokeButtons() {
   );
 }
 
+// セルの削除 → 「元に戻す」
+function UndoButtons() {
+  const toast = useToast();
+  const [state, setState] = useState("削除済み");
+  const [restored, setRestored] = useState(0);
+  return (
+    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setState("削除済み");
+          toast.success("セルを削除しました", undefined, {
+            action: {
+              label: "元に戻す",
+              onClick: () => {
+                setState("復元した");
+                setRestored((n) => n + 1);
+              },
+            },
+          });
+        }}
+      >
+        セルを削除
+      </Button>
+      <Button
+        variant="danger"
+        onClick={() =>
+          toast.error("保存できませんでした", "通信エラー", {
+            action: { label: "再試行", onClick: () => setState("再試行した") },
+          })
+        }
+      >
+        保存 (エラー)
+      </Button>
+      <span>状態: {state}</span>
+      <span>復元: {restored}回</span>
+    </div>
+  );
+}
+
 const meta: Meta = {
   render: () => (
     <ToastProvider>
       <RevokeButtons />
+      <UndoButtons />
     </ToastProvider>
   ),
 };
@@ -122,3 +164,69 @@ export const ErrorStays: Story = {
 
 export const SuccessDark: Story = { ...Success, globals: { theme: "dark" } };
 export const ErrorDark: Story = { ...ErrorToast, globals: { theme: "dark" } };
+
+// 「元に戻す」: 押すと onClick を呼んでトーストを閉じる
+export const Undo: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "セルを削除" }));
+    await settled("セルを削除しました");
+    const undo = await screen.findByRole("button", { name: "元に戻す" });
+    await userEvent.click(undo);
+    await expect(canvas.getByText("状態: 復元した")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "セルを削除しました" })).toBeNull());
+  },
+};
+
+export const UndoDark: Story = { ...Undo, globals: { theme: "dark" } };
+
+export const UndoKeyboard: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "セルを削除" }));
+    await settled("セルを削除しました");
+    const undo = await screen.findByRole("button", { name: "元に戻す" });
+    // トースト内: 操作 → 閉じる の順で Tab が届く
+    undo.focus();
+    await userEvent.tab();
+    await expect(screen.getByRole("button", { name: "閉じる" })).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect(undo).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(canvas.getByText("状態: 復元した")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "セルを削除しました" })).toBeNull());
+  },
+};
+
+// ボタンのある成功トーストは、既定の 5 秒では消えない (押す時間を取る)。エラーは閉じるまで残り、ボタンも置ける
+export const UndoStays: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "セルを削除" }));
+    await userEvent.click(canvas.getByRole("button", { name: "保存 (エラー)" }));
+    await settled("保存できませんでした");
+    await new Promise((r) => setTimeout(r, 6000));
+    await expect(screen.getByRole("button", { name: "元に戻す" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "再試行" }));
+    await expect(canvas.getByText("状態: 再試行した")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "保存できませんでした" })).toBeNull());
+  },
+};
+
+// ボタンを付けないトーストはこれまでどおり (ボタンなし)
+export const NoActionByDefault: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (成功)" }));
+    await settled("「CI 用」を失効しました");
+    await expect(screen.queryByRole("button", { name: "元に戻す" })).toBeNull();
+  },
+};
+
+// 閉じるトランジション中に素早く 2 回押しても、onClick は 1 回だけ
+export const UndoOnce: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "セルを削除" }));
+    await settled("セルを削除しました");
+    const undo = await screen.findByRole("button", { name: "元に戻す" });
+    await userEvent.dblClick(undo);
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "セルを削除しました" })).toBeNull());
+    await expect(canvas.getByText("復元: 1回")).toBeInTheDocument();
+  },
+};

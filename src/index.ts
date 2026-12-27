@@ -120,7 +120,14 @@ export {
   type TabsTabProps,
 } from "./tabs/Tabs";
 export { TextLink, type TextLinkProps } from "./text-link/TextLink";
-export { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from "./toast/Toast";
+export {
+  type ToastAction,
+  type ToastApi,
+  type ToastOptions,
+  ToastProvider,
+  type ToastProviderProps,
+  useToast,
+} from "./toast/Toast";
 export {
   Toolbar,
   ToolbarButton,
