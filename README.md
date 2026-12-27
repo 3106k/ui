@@ -93,7 +93,7 @@ import { Splitter } from "@microgram/ui";
 const [width, setWidth] = useState(264); // persist it yourself (cookie, localStorage, ...)
 
 <div style={{ display: "flex" }}>
-  <aside id="left" style={{ width }}>
+  <aside id="left" style={{ width, flexShrink: 0 }}>
     ...
   </aside>
   <Splitter
@@ -105,11 +105,11 @@ const [width, setWidth] = useState(264); // persist it yourself (cookie, localSt
     max={400}
     defaultValue={264}
   />
-  <main>...</main>
+  <main style={{ flex: 1, minWidth: 0 }}>...</main>
 </div>;
 ```
 
-A vertical `role="separator"` between two panes; it is controlled (`value` is the width in px of the pane it moves, `onChange` gets the value clamped to `min`..`max`, storing it is up to you). `side` is `"start"` (default, pane on the left: dragging right widens it) or `"end"` (pane on the right: dragging left widens it). `aria-label` is required. Keys: ← → resize by `step` (default 16px, Shift ×5; direction follows `side`), Home / End jump to `min` / `max`, Enter or double-click resets to `defaultValue` (if given). Exposes `aria-valuenow` / `aria-valuemin` / `aria-valuemax`. The handle is 11px wide with a 1px line (negative margins, so layout stays 1px). No locale messages are used.
+A vertical `role="separator"` between two panes; it is controlled (`value` is the width in px of the pane it moves, `onChange` gets the value clamped to `min`..`max`, storing it is up to you; an out-of-range `value` is shown clamped). `side` is `"start"` (default, pane on the left: dragging right widens it) or `"end"` (pane on the right: dragging left widens it). `aria-label` is required. Keys: ← → resize by `step` (default 16px, Shift ×5; direction follows `side`), Home / End jump to `min` / `max`, Enter or double-click resets to `defaultValue` (if given). Exposes `aria-valuenow` / `aria-valuemin` / `aria-valuemax`. The handle is 11px wide with a 1px line (negative margins, so layout stays 1px). No locale messages are used.
 
 ### Fonts
 

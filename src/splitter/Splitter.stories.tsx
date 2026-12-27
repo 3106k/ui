@@ -115,4 +115,26 @@ export const NoDefault: Story = {
   },
 };
 
+/** 範囲外の value は範囲内に収めて見せ、別の指 (pointerId) の操作は無視する */
+export const OutOfRange: Story = {
+  render: () => {
+    const [w, setW] = useState(500);
+    return <Splitter aria-label="幅" value={w} onChange={setW} min={200} max={400} />;
+  },
+  play: async ({ canvas }) => {
+    const sep = canvas.getByRole("separator");
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    fireEvent.pointerDown(sep, { button: 0, clientX: 100, pointerId: 1 });
+    fireEvent.pointerDown(sep, { button: 0, clientX: 900, pointerId: 2 });
+    fireEvent.pointerMove(sep, { clientX: 900, pointerId: 2 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "400");
+    fireEvent.pointerMove(sep, { clientX: 60, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "360");
+    fireEvent.pointerUp(sep, { pointerId: 2 });
+    fireEvent.pointerMove(sep, { clientX: 40, pointerId: 1 });
+    await expect(sep).toHaveAttribute("aria-valuenow", "340");
+    fireEvent.pointerUp(sep, { pointerId: 1 });
+  },
+};
+
 export const LeftDark: Story = { ...Left, globals: { theme: "dark" } };

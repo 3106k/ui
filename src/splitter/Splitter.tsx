@@ -35,9 +35,11 @@ export function Splitter({
   className,
   ...aria
 }: SplitterProps): JSX.Element {
-  const drag = useRef<{ x: number; start: number } | null>(null);
+  const drag = useRef<{ id: number; x: number; start: number } | null>(null);
+  const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v)));
+  const now = clamp(value); // 範囲外の value (保存値の復元後に max を下げた等) でも、表示と起点は範囲内
   const set = (v: number) => {
-    const next = Math.min(max, Math.max(min, Math.round(v)));
+    const next = clamp(v);
     if (next !== value) onChange(next);
   };
   const dir = side === "start" ? 1 : -1;
@@ -46,8 +48,8 @@ export function Splitter({
     if (e.altKey || e.ctrlKey || e.metaKey) return; // ブラウザのショートカットを止めない
     const d = step * (e.shiftKey ? 5 : 1);
     const key = e.key;
-    if (key === "ArrowLeft") set(value - dir * d);
-    else if (key === "ArrowRight") set(value + dir * d);
+    if (key === "ArrowLeft") set(now - dir * d);
+    else if (key === "ArrowRight") set(now + dir * d);
     else if (key === "Home") set(min);
     else if (key === "End") set(max);
     else if (key === "Enter" && defaultValue !== undefined) set(defaultValue);
@@ -55,16 +57,16 @@ export function Splitter({
     e.preventDefault();
   };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || drag.current) return; // 2 本目の指などは無視
     e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus();
-    drag.current = { x: e.clientX, start: value };
+    drag.current = { id: e.pointerId, x: e.clientX, start: now };
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (drag.current) set(drag.current.start + dir * (e.clientX - drag.current.x));
+    if (drag.current?.id === e.pointerId) set(drag.current.start + dir * (e.clientX - drag.current.x));
   };
-  const end = () => {
-    drag.current = null;
+  const end = (e: PointerEvent<HTMLDivElement>) => {
+    if (drag.current?.id === e.pointerId) drag.current = null;
   };
 
   return (
@@ -73,7 +75,7 @@ export function Splitter({
       {...aria}
       role="separator"
       aria-orientation="vertical"
-      aria-valuenow={value}
+      aria-valuenow={now}
       aria-valuemin={min}
       aria-valuemax={max}
       tabIndex={0}
