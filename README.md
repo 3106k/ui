@@ -140,6 +140,19 @@ import { Menu, MenuItem, Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSepar
 
 A horizontal `role="toolbar"`: one tab stop (Tab enters, the next Tab leaves, and re-entering lands on the last focused control). ← → move between controls (wrapping at the ends); separators are skipped and disabled controls stay focusable. `aria-label` is required. Put controls inside as `ToolbarButton` (same `variant` / `size` as `Button`, default `secondary`) or `ToolbarIconButton` (same as `IconButton`, `aria-label` required); a plain `Button` is just a tab stop, not part of the arrow-key group. A `Menu` joins by passing a `ToolbarButton` / `ToolbarIconButton` as its `trigger`. No locale messages are used.
 
+### Toast
+
+```tsx
+import { ToastProvider, useToast } from "@microgram/ui";
+
+const toast = useToast();
+toast.success("Cell deleted"); // title, description?, options?
+toast.success("Cell deleted", undefined, { action: { label: "Undo", onClick: restore } });
+toast.error("Could not save", "Network error", { action: { label: "Retry", onClick: save } });
+```
+
+`success` disappears after 5 seconds; `error` stays until closed. `options.action` puts one button on the toast (`label` is your own text, so pass it in your language): clicking it calls `onClick`, then closes the toast. A success toast with an action stays 10 seconds (hover / focus pause the timer) so there is time to press it. Tab reaches the action, then the close button. Without `options` nothing changes.
+
 ### Fonts
 
 ```tsx

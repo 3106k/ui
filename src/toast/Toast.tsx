@@ -3,10 +3,25 @@ import { Toast as BaseToast } from "@base-ui/react/toast";
 import { type JSX, type ReactNode, useMemo } from "react";
 import { useMessages } from "../i18n/UIProvider";
 
-export type ToastApi = {
-  success: (title: ReactNode, description?: ReactNode) => void;
-  error: (title: ReactNode, description?: ReactNode) => void;
+export type ToastAction = {
+  /** ボタンの文字。例: 「元に戻す」 (利用側の言語で渡す) */
+  label: ReactNode;
+  /** 押したとき。呼んだあとトーストは閉じる */
+  onClick: () => void;
 };
+
+export type ToastOptions = {
+  /** トーストに置くボタン 1 つ。「元に戻す」など */
+  action?: ToastAction;
+};
+
+export type ToastApi = {
+  success: (title: ReactNode, description?: ReactNode, options?: ToastOptions) => void;
+  error: (title: ReactNode, description?: ReactNode, options?: ToastOptions) => void;
+};
+
+// ボタンのあるトーストは、押す時間を取るため成功でも長めに残す (ホバー / フォーカス中は止まる)
+const ACTION_TIMEOUT = 10000;
 
 const icons = {
   success: (
@@ -57,6 +72,9 @@ function Toasts({ viewportLabel, closeLabel }: { viewportLabel?: string; closeLa
               <BaseToast.Title className="ui:font-semibold" />
               <BaseToast.Description className="ui:mt-0.5 ui:text-muted" />
             </BaseToast.Content>
+            {toast.actionProps && (
+              <BaseToast.Action className="ui:h-6 ui:flex-none ui:cursor-default ui:rounded-control ui:border-0 ui:border-solid ui:bg-transparent ui:px-2 ui:font-sans ui:text-caption ui:font-semibold ui:text-primary ui:hover:bg-primary-subtle ui:focus-visible:outline-2 ui:focus-visible:outline-primary" />
+            )}
             <BaseToast.Close
               aria-label={closeLabel ?? m.close}
               className="ui:flex-none ui:rounded-control ui:border-0 ui:border-solid ui:bg-transparent ui:px-1 ui:text-muted ui:hover:text-foreground ui:focus-visible:outline-2 ui:focus-visible:outline-primary"
@@ -90,16 +108,29 @@ export function ToastProvider({ children, viewportLabel, closeLabel }: ToastProv
 
 /** トーストを出す。priority high は表示側が aria-hidden のまま focusable になり axe 違反になるため、エラーも low (polite) にする。エラーは閉じるまで残す (timeout: 0 は Base UI 1.10.0 で自動で消さない。store.mjs: duration > 0 のときだけタイマーを張る) */
 export function useToast(): ToastApi {
-  const { add } = BaseToast.useToastManager();
-  return useMemo(
-    () => ({
-      success: (title, description) => {
-        add({ type: "success", title, description, priority: "low" });
-      },
-      error: (title, description) => {
-        add({ type: "error", title, description, priority: "low", timeout: 0 });
-      },
-    }),
-    [add],
-  );
+  const { add, close } = BaseToast.useToastManager();
+  return useMemo(() => {
+    const show =
+      (type: "success" | "error"): ToastApi["success"] =>
+      (title, description, options) => {
+        const action = options?.action;
+        const id: string = add({
+          type,
+          title,
+          description,
+          priority: "low",
+          ...(type === "error" ? { timeout: 0 } : action && { timeout: ACTION_TIMEOUT }),
+          ...(action && {
+            actionProps: {
+              children: action.label,
+              onClick: () => {
+                action.onClick();
+                close(id);
+              },
+            },
+          }),
+        });
+      };
+    return { success: show("success"), error: show("error") };
+  }, [add, close]);
 }

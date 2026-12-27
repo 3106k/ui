@@ -1,6 +1,6 @@
 "use client";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
-import type { ComponentProps, JSX } from "react";
+import type { ComponentProps, JSX, ReactNode } from "react";
 import { type ButtonSize, type ButtonVariant, buttonClass } from "../button/Button";
 import { iconButtonClass } from "../button/IconButton";
 import { cx } from "../cx";
@@ -9,7 +9,7 @@ export type ToolbarProps = Omit<ComponentProps<typeof BaseToolbar.Root>, "aria-l
   /** ツールバーの名前 (読み上げ用)。必須 */
   "aria-label": string;
   /** <ToolbarButton> / <ToolbarIconButton> / <ToolbarSeparator>。<Menu trigger={<ToolbarButton …/>}> も置ける */
-  children: React.ReactNode;
+  children: ReactNode;
 };
 
 /**
@@ -59,7 +59,7 @@ export function ToolbarIconButton({ size = "md", className, ...props }: ToolbarI
   );
 }
 
-export type ToolbarSeparatorProps = ComponentProps<typeof BaseToolbar.Separator>;
+export type ToolbarSeparatorProps = Omit<ComponentProps<typeof BaseToolbar.Separator>, "orientation">;
 
 /** 操作の区切り線 (縦) */
 export function ToolbarSeparator({ className, ...props }: ToolbarSeparatorProps): JSX.Element {
