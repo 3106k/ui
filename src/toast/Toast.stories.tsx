@@ -162,6 +162,27 @@ export const ErrorStays: Story = {
   },
 };
 
+const errorTimeout = 1500;
+
+export const ErrorAutoDismiss: Story = {
+  render: () => (
+    <ToastProvider errorTimeout={errorTimeout}>
+      <RevokeButtons />
+    </ToastProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "失効 (エラー)" }));
+    const title = await screen.findByRole("heading", { name: "失効できませんでした" });
+    const dialog = await screen.findByRole("dialog");
+    await userEvent.hover(dialog);
+    await new Promise((resolve) => setTimeout(resolve, errorTimeout));
+    await expect(title).toBeInTheDocument();
+    await expect(dialog).not.toHaveAttribute("data-ending-style");
+    await userEvent.unhover(dialog);
+    await waitFor(() => expect(title).not.toBeInTheDocument(), { timeout: 4000 });
+  },
+};
+
 export const SuccessDark: Story = { ...Success, globals: { theme: "dark" } };
 export const ErrorDark: Story = { ...ErrorToast, globals: { theme: "dark" } };
 

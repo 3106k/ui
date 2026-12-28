@@ -157,7 +157,9 @@ toast.success("Cell deleted", undefined, { action: { label: "Undo", onClick: res
 toast.error("Could not save", "Network error", { action: { label: "Retry", onClick: save } });
 ```
 
-`success` disappears after 5 seconds; `error` stays until closed. `options.action` puts one button on the toast (`label` is your own text, so pass it in your language): clicking it calls `onClick` once (a quick second click while it closes is ignored), then closes the toast. A success toast with an action stays 10 seconds (hover / focus pause the timer) so there is time to press it. Tab reaches the action, then the close button. Without `options` nothing changes.
+`success` disappears after 5 seconds. Set `errorTimeout` on `ToastProvider` to auto-dismiss errors after that many milliseconds. The default is `0`, which keeps errors visible until closed.
+
+`options.action` puts one button on the toast. Pass `label` in your own language. Clicking it calls `onClick` once and closes the toast. A success toast with an action stays for 10 seconds. An error toast with an action and a positive `errorTimeout` stays for at least 10 seconds. Hover and focus pause the timer. Tab reaches the action, then the close button.
 
 ### Fonts
 
