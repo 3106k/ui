@@ -1,6 +1,6 @@
 "use client";
 import { Toast as BaseToast } from "@base-ui/react/toast";
-import { type JSX, type ReactNode, useMemo } from "react";
+import { createContext, type JSX, type ReactNode, useContext, useMemo } from "react";
 import { useMessages } from "../i18n/UIProvider";
 
 export type ToastAction = {
@@ -20,8 +20,9 @@ export type ToastApi = {
   error: (title: ReactNode, description?: ReactNode, options?: ToastOptions) => void;
 };
 
-// ボタンのあるトーストは、押す時間を取るため成功でも長めに残す (ホバー / フォーカス中は止まる)
+// 自動で閉じるトーストにボタンがあれば、押す時間を取る (ホバー / フォーカス中は止まる)
 const ACTION_TIMEOUT = 10000;
+const ErrorTimeoutContext = createContext(0);
 
 const icons = {
   success: (
@@ -94,21 +95,29 @@ export type ToastProviderProps = {
   viewportLabel?: string;
   /** 各トーストの閉じるボタンの aria-label */
   closeLabel?: string;
+  /** エラートーストが自動で閉じるまでのミリ秒。既定は 0 (閉じるまで残る) */
+  errorTimeout?: number;
 };
 
 /** アプリの根に 1 つ置く。トーストの表示領域も持つ */
-export function ToastProvider({ children, viewportLabel, closeLabel }: ToastProviderProps): JSX.Element {
+export function ToastProvider({
+  children,
+  viewportLabel,
+  closeLabel,
+  errorTimeout = 0,
+}: ToastProviderProps): JSX.Element {
   return (
     <BaseToast.Provider>
-      {children}
+      <ErrorTimeoutContext.Provider value={errorTimeout}>{children}</ErrorTimeoutContext.Provider>
       <Toasts viewportLabel={viewportLabel} closeLabel={closeLabel} />
     </BaseToast.Provider>
   );
 }
 
-/** トーストを出す。priority high は表示側が aria-hidden のまま focusable になり axe 違反になるため、エラーも low (polite) にする。エラーは閉じるまで残す (timeout: 0 は Base UI 1.10.0 で自動で消さない。store.mjs: duration > 0 のときだけタイマーを張る) */
+/** エラーは errorTimeout で閉じる (既定の 0 は手動で閉じるまで残る)。操作付きの自動終了は最低 10 秒。 */
 export function useToast(): ToastApi {
   const { add, close } = BaseToast.useToastManager();
+  const errorTimeout = useContext(ErrorTimeoutContext);
   return useMemo(() => {
     const show =
       (type: "success" | "error"): ToastApi["success"] =>
@@ -119,8 +128,10 @@ export function useToast(): ToastApi {
           type,
           title,
           description,
-          priority: "low",
-          ...(type === "error" ? { timeout: 0 } : action && { timeout: ACTION_TIMEOUT }),
+          priority: "low", // high だと表示側が aria-hidden のまま focusable になり axe 違反になる
+          ...(type === "error"
+            ? { timeout: action && errorTimeout > 0 ? Math.max(errorTimeout, ACTION_TIMEOUT) : errorTimeout }
+            : action && { timeout: ACTION_TIMEOUT }),
           ...(action && {
             actionProps: {
               children: action.label,
@@ -135,5 +146,5 @@ export function useToast(): ToastApi {
         });
       };
     return { success: show("success"), error: show("error") };
-  }, [add, close]);
+  }, [add, close, errorTimeout]);
 }
