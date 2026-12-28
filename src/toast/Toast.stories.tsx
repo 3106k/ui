@@ -183,6 +183,20 @@ export const ErrorAutoDismiss: Story = {
   },
 };
 
+export const ErrorWithActionStays: Story = {
+  render: () => (
+    <ToastProvider errorTimeout={errorTimeout}>
+      <UndoButtons />
+    </ToastProvider>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "保存 (エラー)" }));
+    const title = await settled("保存できませんでした");
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await expect(title).toBeVisible();
+  },
+};
+
 export const SuccessDark: Story = { ...Success, globals: { theme: "dark" } };
 export const ErrorDark: Story = { ...ErrorToast, globals: { theme: "dark" } };
 
