@@ -1,5 +1,11 @@
 # @microgram/ui
 
+## 0.13.0
+
+### Minor Changes
+
+- afb31a7: `ToastProvider` に `errorTimeout` (ミリ秒) を追加。既定の `0` ではエラートーストを閉じるまで表示する。正の値を指定すると自動で閉じ、操作ボタン付きのエラーは少なくとも 10 秒表示する。
+
 ## 0.12.0
 
 ### Minor Changes
