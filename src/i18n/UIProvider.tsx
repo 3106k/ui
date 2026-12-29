@@ -1,6 +1,6 @@
 "use client";
 import { createContext, type JSX, type ReactNode, useContext, useMemo } from "react";
-import { en, ja, type UIMessages, type UIMessagesOverride } from "./messages";
+import { enMessages as en, jaMessages as ja, type UIMessages, type UIMessagesOverride } from "./messages";
 
 /** 同梱の辞書がある "ja" / "en"。ほかの文字列 (例: "en-US") は言語部分で辞書を選び、無ければ ja。Intl の整形には文字列のまま渡る */
 export type UILocale = "ja" | "en" | (string & {});

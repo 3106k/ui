@@ -41,7 +41,7 @@ export type UIMessages = {
 /** messages に渡せる部分的な上書き (グループごとにキーを選べる) */
 export type UIMessagesOverride = { [K in keyof UIMessages]?: Partial<UIMessages[K]> };
 
-export const ja: Required<UIMessages> = {
+export const jaMessages: Required<UIMessages> = {
   alert: { info: "情報", success: "成功", warning: "注意", danger: "エラー" },
   appShell: { drawer: "メニュー", openMenu: "メニューを開く", toggleSidebar: "サイドバーの開閉" },
   breadcrumbs: { label: "パンくず" },
@@ -64,7 +64,7 @@ export const ja: Required<UIMessages> = {
   tree: { actions: "{label}の操作", actionsUnlabeled: "操作" },
 };
 
-export const en: Required<UIMessages> = {
+export const enMessages: Required<UIMessages> = {
   alert: { info: "Information", success: "Success", warning: "Warning", danger: "Error" },
   appShell: { drawer: "Menu", openMenu: "Open menu", toggleSidebar: "Toggle sidebar" },
   breadcrumbs: { label: "Breadcrumb" },
@@ -81,3 +81,6 @@ export const en: Required<UIMessages> = {
   toast: { viewport: "Notifications", close: "Close" },
   tree: { actions: "Actions for {label}", actionsUnlabeled: "Actions" },
 };
+
+export const ja: UIMessages = jaMessages;
+export const en: UIMessages = enMessages;

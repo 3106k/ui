@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, screen, waitFor, within } from "storybook/test";
 import { Button } from "../button/Button";
+import { UIProvider } from "../i18n/UIProvider";
 import { Drawer, DrawerClose } from "./Drawer";
 
 const history = Array.from({ length: 40 }, (_, index) => index + 1);
@@ -46,13 +47,14 @@ export const History: Story = {
   play: async (context) => {
     const { drawer } = await openDrawer(context);
     const { userEvent } = context;
+    await expect(drawer.getBoundingClientRect().width).toBe(480);
     await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement));
     for (let i = 0; i < 4; i++) {
       await userEvent.tab();
       await expect(drawer).toContainElement(document.activeElement as HTMLElement);
     }
 
-    const body = within(drawer).getByRole("list").parentElement as HTMLElement;
+    const body = within(drawer).getByRole("region", { name: "更新履歴" });
     const heading = within(drawer).getByRole("heading");
     const footerButton = within(drawer).getByRole("button", { name: "完了" });
     const headingTop = heading.getBoundingClientRect().top;
@@ -71,6 +73,44 @@ export const HistoryDark: Story = {
   globals: { theme: "dark" },
   play: async (context) => {
     await openDrawer(context);
+  },
+};
+
+export const HistoryMobile: Story = {
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+  play: async (context) => {
+    const { drawer } = await openDrawer(context);
+    await expect(window.innerWidth).toBeLessThan(640);
+    await expect(drawer.getBoundingClientRect().width).toBe(window.innerWidth);
+  },
+};
+
+export const EnglishCloseLabel: Story = {
+  decorators: [
+    (Story) => (
+      <UIProvider locale="en">
+        <Story />
+      </UIProvider>
+    ),
+  ],
+  play: async (context) => {
+    const { drawer } = await openDrawer(context);
+    await expect(within(drawer).getByRole("button", { name: "Close" })).toBeVisible();
+  },
+};
+
+export const CustomCloseLabel: Story = {
+  args: { closeLabel: "Dismiss history" },
+  decorators: [
+    (Story) => (
+      <UIProvider locale="en" messages={{ drawer: { close: "Close panel" } }}>
+        <Story />
+      </UIProvider>
+    ),
+  ],
+  play: async (context) => {
+    const { drawer } = await openDrawer(context);
+    await expect(within(drawer).getByRole("button", { name: "Dismiss history" })).toBeVisible();
   },
 };
 

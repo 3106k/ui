@@ -68,7 +68,9 @@ import { Button, Drawer, DrawerClose } from "@microgram/ui";
 </Drawer>;
 ```
 
-Drawer opens from the right, at 30rem wide from 640px up and full width below 640px. The body scrolls between the header and footer. Close it with ×, Escape, or a click on the backdrop. Focus returns to the element that opened it. Use `open` / `onOpenChange` for controlled state. The × button uses `messages.drawer.close` from `UIProvider`.
+Drawer opens from the right, at 30rem wide from 640px up and full width below 640px. The body scrolls between the header and footer. Close it with ×, Escape, or a click on the backdrop. Focus returns to the element that opened it. Use `open` / `onOpenChange` for controlled state. The × button takes its accessible name from `closeLabel`, then `messages.drawer.close` from `UIProvider`, then the locale dictionary.
+
+Toasts at the edge of the screen may overlap the Drawer footer.
 
 ### EmptyState and CodeBlock
 
