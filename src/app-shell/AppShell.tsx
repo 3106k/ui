@@ -2,6 +2,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { type JSX, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
 import { cx } from "../cx";
+import { drawerBackdropClass, drawerPopupClass } from "../drawer/shared";
 import { useMessages } from "../i18n/UIProvider";
 import { DrawerCloseContext, ShellMenuContext, SidebarCollapsedContext } from "./context";
 
@@ -111,13 +112,16 @@ export function AppShell({
       </div>
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="ui:fixed ui:inset-0 ui:bg-scrim ui:transition-opacity ui:motion-reduce:transition-none ui:data-starting-style:opacity-0 ui:data-ending-style:opacity-0 ui:md:hidden" />
+          <Dialog.Backdrop className={cx(drawerBackdropClass, "ui:md:hidden")} />
           <Dialog.Popup
             id={drawerId}
             aria-label={drawerLabel ?? m.appShell.drawer}
             // 閉じたあとのフォーカス: 狭い幅ならボタン。広い幅で閉じた (ボタンは display:none) なら本文
             finalFocus={() => (window.matchMedia(WIDE).matches ? mainRef.current : triggerRef.current)}
-            className="ui:fixed ui:inset-y-0 ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:font-sans ui:text-body ui:text-foreground ui:shadow-dialog ui:outline-none ui:transition-transform ui:motion-reduce:transition-none ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden"
+            className={cx(
+              drawerPopupClass,
+              "ui:left-0 ui:w-[min(16rem,calc(100vw-3rem))] ui:data-starting-style:-translate-x-full ui:data-ending-style:-translate-x-full ui:md:hidden",
+            )}
           >
             <SidebarCollapsedContext.Provider value={false}>
               <DrawerCloseContext.Provider value={close}>{sidebar}</DrawerCloseContext.Provider>

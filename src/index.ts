@@ -35,6 +35,7 @@ export { CopyField, type CopyFieldProps } from "./copy-field/CopyField";
 export { DateField, type DateFieldProps } from "./date-field/DateField";
 export { DescriptionList, type DescriptionListProps } from "./description-list/DescriptionList";
 export { Dialog, DialogClose, type DialogProps } from "./dialog/Dialog";
+export { Drawer, DrawerClose, type DrawerProps } from "./drawer/Drawer";
 export { EmptyState, type EmptyStateProps } from "./empty-state/EmptyState";
 export { Field, type FieldProps } from "./field/Field";
 export { Textarea, type TextareaProps } from "./field/Textarea";
