@@ -57,9 +57,9 @@ export const History: Story = {
     const footerButton = within(drawer).getByRole("button", { name: "完了" });
     const headingTop = heading.getBoundingClientRect().top;
     const footerTop = footerButton.getBoundingClientRect().top;
-    body.focus();
-    await userEvent.keyboard("{End}");
-    await waitFor(() => expect(body.scrollTop).toBeGreaterThan(0));
+    await expect(getComputedStyle(body).overflowY).toBe("auto");
+    body.scrollTop = body.scrollHeight;
+    await expect(body.scrollTop).toBeGreaterThan(0);
     await expect(heading.getBoundingClientRect().top).toBe(headingTop);
     await expect(footerButton.getBoundingClientRect().top).toBe(footerTop);
     body.scrollTop = 0;
