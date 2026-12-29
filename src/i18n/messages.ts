@@ -22,6 +22,7 @@ export type UIMessages = {
     copied: string;
     failed: string;
   };
+  drawer?: { close: string };
   numberField: { increment: string; decrement: string; roleDescription: string };
   pagination: { label: string };
   popover: { close: string };
@@ -40,7 +41,7 @@ export type UIMessages = {
 /** messages に渡せる部分的な上書き (グループごとにキーを選べる) */
 export type UIMessagesOverride = { [K in keyof UIMessages]?: Partial<UIMessages[K]> };
 
-export const ja: UIMessages = {
+export const jaMessages: Required<UIMessages> = {
   alert: { info: "情報", success: "成功", warning: "注意", danger: "エラー" },
   appShell: { drawer: "メニュー", openMenu: "メニューを開く", toggleSidebar: "サイドバーの開閉" },
   breadcrumbs: { label: "パンくず" },
@@ -52,6 +53,7 @@ export const ja: UIMessages = {
     copied: "コピーしました",
     failed: "コピーできませんでした",
   },
+  drawer: { close: "閉じる" },
   numberField: { increment: "増やす", decrement: "減らす", roleDescription: "数値" },
   pagination: { label: "ページ送り" },
   popover: { close: "閉じる" },
@@ -62,13 +64,14 @@ export const ja: UIMessages = {
   tree: { actions: "{label}の操作", actionsUnlabeled: "操作" },
 };
 
-export const en: UIMessages = {
+export const enMessages: Required<UIMessages> = {
   alert: { info: "Information", success: "Success", warning: "Warning", danger: "Error" },
   appShell: { drawer: "Menu", openMenu: "Open menu", toggleSidebar: "Toggle sidebar" },
   breadcrumbs: { label: "Breadcrumb" },
   codeBlock: { code: "Code" },
   combobox: { empty: "No matching options", trigger: "Show options for {label}", triggerUnlabeled: "Show options" },
   copyField: { copy: "Copy", copyLabeled: "Copy {label}", copied: "Copied", failed: "Could not copy" },
+  drawer: { close: "Close" },
   numberField: { increment: "Increase", decrement: "Decrease", roleDescription: "Number" },
   pagination: { label: "Pagination" },
   popover: { close: "Close" },
@@ -78,3 +81,6 @@ export const en: UIMessages = {
   toast: { viewport: "Notifications", close: "Close" },
   tree: { actions: "Actions for {label}", actionsUnlabeled: "Actions" },
 };
+
+export const ja: UIMessages = jaMessages;
+export const en: UIMessages = enMessages;

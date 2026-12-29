@@ -53,6 +53,25 @@ Every color token has a `ui-` name (use it with `text-`, `bg-`, `border-`, `fill
 
 Fonts: `font-ui-sans`, `font-ui-mono`. Spacing, radius and text sizes are not exported; use your own Tailwind scale. `warning` is for icons and backgrounds only, not text.
 
+### Drawer
+
+```tsx
+import { Button, Drawer, DrawerClose } from "@microgram/ui";
+
+<Drawer
+  trigger={<Button>View history</Button>}
+  title="Update history"
+  description="Changes to this record."
+  footer={<DrawerClose render={<Button variant="secondary" />}>Done</DrawerClose>}
+>
+  <RecordHistory />
+</Drawer>;
+```
+
+Drawer opens from the right, at 30rem wide from 640px up and full width below 640px. The body scrolls between the header and footer. Close it with ×, Escape, or a click on the backdrop. Focus returns to the element that opened it. Use `open` / `onOpenChange` for controlled state. The × button takes its accessible name from `closeLabel`, then `messages.drawer.close` from `UIProvider`, then the locale dictionary.
+
+Toasts at the edge of the screen may overlap the Drawer footer.
+
 ### EmptyState and CodeBlock
 
 ```tsx

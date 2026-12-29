@@ -1,16 +1,16 @@
 "use client";
 import { createContext, type JSX, type ReactNode, useContext, useMemo } from "react";
-import { en, ja, type UIMessages, type UIMessagesOverride } from "./messages";
+import { enMessages as en, jaMessages as ja, type UIMessages, type UIMessagesOverride } from "./messages";
 
 /** 同梱の辞書がある "ja" / "en"。ほかの文字列 (例: "en-US") は言語部分で辞書を選び、無ければ ja。Intl の整形には文字列のまま渡る */
 export type UILocale = "ja" | "en" | (string & {});
 
-type UIContextValue = { locale: string | undefined; messages: UIMessages };
+type UIContextValue = { locale: string | undefined; messages: Required<UIMessages> };
 
 // Provider が無いときは、今までどおり日本語。Intl には locale を渡さない (Base UI の既定のまま)
 const UIContext = createContext<UIContextValue>({ locale: undefined, messages: ja });
 
-const dictionaries: Record<string, UIMessages> = { ja, en };
+const dictionaries: Record<string, Required<UIMessages>> = { ja, en };
 
 export type UIProviderProps = {
   /**
@@ -48,14 +48,14 @@ export function UIProvider({ locale, messages, children }: UIProviderProps): JSX
     }
     return {
       locale: locale === undefined ? parent.locale : canonical(locale),
-      messages: merged as unknown as UIMessages,
+      messages: merged as unknown as Required<UIMessages>,
     };
   }, [locale, messages, parent]);
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 }
 
 /** 部品が使う (index.ts からは出さない) */
-export function useMessages(): UIMessages {
+export function useMessages(): Required<UIMessages> {
   return useContext(UIContext).messages;
 }
 
